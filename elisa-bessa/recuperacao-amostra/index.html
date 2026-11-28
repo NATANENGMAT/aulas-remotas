@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amostra · Exemplo animado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{
+  --paper:#EEF3F9; --card:#FFFFFF; --line:#CFDCEB; --ink:#15223D; --muted:#53627C;
+  --red:#E03A2B; --blue:#2360D8; --green:#0F8F58; --orange:#EA9200;
+  --tip-bg:#FFF6E0; --ok-bg:#E4F5EC;
+  --f-display:"Baloo 2",system-ui,sans-serif; --f-body:"Nunito",system-ui,sans-serif; --f-hand:"Caveat",cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-weight:800;font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+h1,h2{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,7vw,42px)} h2{font-size:clamp(23px,5.4vw,30px)}
+p{margin:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.etq{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-weight:900;border-radius:12px;padding:.35em .8em;font-size:.95em}
+.etq.foto{background:var(--tip-bg);color:#7A4B00;border:2px solid var(--orange)}
+.etq.pensa{background:#EEF0FF;color:#3B3FA8;border:2px solid #8A8FE8}
+.aviso{background:var(--tip-bg);border:2px solid var(--orange);border-radius:14px;padding:12px 14px;font-weight:800;color:#6B4500}
+.abas{display:flex;gap:8px;flex-wrap:wrap}
+.abas button{font:inherit;font-weight:800;font-size:.9em;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:.4em .9em;min-height:44px;cursor:pointer}
+.abas button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.abas button.visto:not(.on){border-color:var(--green);color:var(--green)}
+.enun{font-weight:700}
+.enun b{color:var(--blue)}
+
+/* ===== Lousa ===== */
+.lousa{position:relative;background:#1F4A3A;border:10px solid #8B5E34;border-radius:14px;min-height:300px;padding:18px 18px 22px;color:#F4F7F2;font-family:var(--f-hand);font-size:clamp(25px,6.4vw,34px);line-height:1.35;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.lousa .ln{display:block;min-height:1.35em}
+.lousa .ama{color:#FFE27A} .lousa .azu{color:#9CC8FF} .lousa .ros{color:#FF9EB0}
+.lousa .grande{font-size:1.35em}
+
+/* ===== Caderno ===== */
+.caderno{position:relative;background:#FFFEF8;border-radius:6px 14px 14px 6px;min-height:430px;padding:0 14px 0 62px;cursor:pointer;
+  background-image:linear-gradient(90deg,transparent 47px,#F2A0A0 47px,#F2A0A0 49px,transparent 49px),repeating-linear-gradient(#FFFEF8 0 43px,#B9D3F0 43px 45px);
+  background-position:0 0,0 22px;box-shadow:0 2px 0 #E2DCC8,0 6px 18px rgba(21,34,61,.12);border:1px solid #E2DCC8;overflow:hidden}
+.caderno .furos{position:absolute;left:14px;top:40px;bottom:30px;display:flex;flex-direction:column;justify-content:space-around}
+.caderno .furos i{display:block;width:16px;height:16px;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.caderno .linhas{padding-top:30px;padding-bottom:30px}
+.caderno .ln{position:relative;display:block;height:45px;line-height:45px;white-space:nowrap;font-family:var(--f-hand);font-weight:700;font-size:clamp(25px,6.6vw,36px);color:#2B2F3A}
+.caderno .ln .azu{color:var(--blue)}
+.caderno .nota{font-family:var(--f-hand);font-weight:700;font-size:.6em;color:var(--orange);margin-left:6px}
+.caderno .q{color:var(--red)}
+.escrita{display:inline-block;clip-path:inset(0 100% 0 0)}
+.escrita.ok{clip-path:none}
+.circ{position:absolute;pointer-events:none;overflow:visible}
+.circ ellipse{fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+
+/* lápis */
+.lapis{position:absolute;width:46px;height:46px;pointer-events:none;opacity:0;transition:opacity .2s;transform-origin:4px 42px;z-index:5;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.lapis.on{opacity:1;animation:mexe .18s ease-in-out infinite alternate}
+@keyframes mexe{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(3deg) translateY(-2px)}}
+
+/* moldura de câmera */
+.moldura{position:absolute;inset:10px;pointer-events:none;opacity:0;transition:opacity .5s}
+.moldura.on{opacity:1}
+.moldura i{position:absolute;width:38px;height:38px;border:5px solid var(--green)}
+.moldura i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.moldura i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.moldura i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.moldura i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.moldura span{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-family:var(--f-body);font-weight:900;font-size:15px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+
+.toque{position:absolute;right:12px;bottom:10px;font-family:var(--f-body);font-size:14px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px;animation:pisca 1.6s ease-in-out infinite}
+.lousa .toque{background:rgba(0,0,0,.35);color:#E9F2EA}
+@keyframes pisca{50%{opacity:.35}}
+
+.legenda{background:#F6F9FD;border-left:6px solid var(--blue);border-radius:10px;padding:.6em .8em;font-weight:800;min-height:3.2em}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:800;font-size:.95em;border-radius:12px;padding:.55em 1em;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;min-height:50px}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green)}
+.btn:disabled{opacity:.35;cursor:default}
+.passo{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.85em;color:var(--muted);text-align:center}
+.check{display:none;flex-direction:column;gap:8px;background:var(--ok-bg);border:2px solid var(--green);border-radius:14px;padding:12px 14px;color:#0A5C39;font-weight:800}
+.check.on{display:flex;animation:entra .4s ease-out}
+.check ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.check .dicas{color:#155E3C;font-weight:700;font-size:.92em}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+.narr{align-self:flex-start;font:inherit;font-weight:800;font-size:.85em;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:12px;padding:.3em .9em;min-height:42px;cursor:pointer}
+.amostra{font-size:.85em;color:var(--muted);text-align:center}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <div class="eyebrow">Recuperação A · Função afim · AMOSTRA</div>
+    <h1>Missão 1 · O barco-táxi</h1>
+    <span class="etq foto">📷 Esta missão pede 1 foto do caderno</span>
+    <button class="narr" id="narr" type="button">🔊 Narração ligada</button>
+  </header>
+
+  <section class="card">
+    <h2>📘 Veja como fazer</h2>
+    <p>Antes das questões, veja os exemplos. <b>Toque na folha</b> ou no botão <b>Próximo</b> para ver cada passo.</p>
+    <div class="abas" id="abas">
+      <button data-ex="0" class="on">Exemplo 1 · 🧠 fórmula</button>
+      <button data-ex="1">Exemplo 2 · 📷 conta</button>
+    </div>
+
+    <!-- Exemplo 1: lousa -->
+    <div id="ex0" class="ex">
+      <span class="etq pensa">🧠 Só pensar · esta não precisa de foto</span>
+      <p class="enun">A lancha da dona Rosa cobra <b>R$ 4,00</b> de embarque e <b>R$ 2,00</b> por km. Qual é a fórmula?</p>
+      <div class="lousa" id="lousa" role="button" aria-label="Toque para o próximo passo">
+        <span class="ln" data-txt="Embarque: R$ 4 → é fixo"></span>
+        <span class="ln ama" data-txt="fica sozinho: + 4"></span>
+        <span class="ln" data-txt="Cada km: R$ 2 → muda"></span>
+        <span class="ln azu" data-txt="multiplica o x: 2x"></span>
+        <span class="ln ros grande" data-txt="y = 2x + 4"></span>
+        <span class="toque" id="toque0">👆 toque</span>
+      </div>
+    </div>
+
+    <!-- Exemplo 2: caderno -->
+    <div id="ex1" class="ex" hidden>
+      <span class="etq foto">📷 Conta no caderno · esta vai na foto</span>
+      <p class="enun">Na lancha da dona Rosa (<b>y = 2x + 4</b>), quanto custa uma viagem de <b>5 km</b>?</p>
+      <div class="caderno" id="caderno" role="button" aria-label="Toque para o próximo passo">
+        <div class="furos"><i></i><i></i><i></i></div>
+        <div class="linhas" id="linhas">
+          <span class="ln"><span class="escrita q">Q2)</span></span>
+          <span class="ln"><span class="escrita">y = 2x + 4</span></span>
+          <span class="ln"><span class="escrita">x = <span class="azu">5</span> km</span></span>
+          <span class="ln"><span class="escrita">y = 2 · (<span class="azu">5</span>) + 4</span></span>
+          <span class="ln"><span class="escrita">y = 10 + 4</span></span>
+          <span class="ln"><span class="escrita">y = 14</span></span>
+          <span class="ln"><span class="escrita" id="resp">R$ 14,00</span></span>
+        </div>
+        <svg class="lapis" id="lapis" viewBox="0 0 46 46" aria-hidden="true">
+          <g transform="rotate(-38 23 23)">
+            <rect x="19" y="-6" width="9" height="30" rx="1.5" fill="#F5B82E"/>
+            <rect x="19" y="-6" width="3" height="30" fill="#E39E10"/>
+            <rect x="19" y="-10" width="9" height="5" rx="1.5" fill="#E58A9A"/>
+            <rect x="19" y="-6" width="9" height="3" fill="#B9BCC4"/>
+            <path d="M19 24 L28 24 L23.5 36 Z" fill="#F1D3A6"/>
+            <path d="M21.6 31 L25.4 31 L23.5 36 Z" fill="#2B2F3A"/>
+          </g>
+        </svg>
+        <div class="moldura" id="moldura"><i></i><i></i><i></i><i></i><span>📷 Enquadre assim</span></div>
+        <span class="toque" id="toque1">👆 toque</span>
+      </div>
+      <div class="check" id="check">
+        <span>✅ É assim que a sua foto deve ficar:</span>
+        <ul>
+          <li>✔ o <b>número da questão</b> (Q2)</li>
+          <li>✔ a <b>fórmula</b></li>
+          <li>✔ a <b>conta com parêntese</b>, uma linha por passo</li>
+          <li>✔ a <b>resposta circulada</b></li>
+        </ul>
+        <span class="dicas">📸 Na hora da foto: folha inteira, de perto, com luz e sem sombra.</span>
+      </div>
+    </div>
+
+    <div class="legenda" id="legenda" aria-live="polite"></div>
+    <div class="ctrl">
+      <button class="btn ghost" id="voltar" aria-label="Passo anterior">◀</button>
+      <button class="btn" id="prox">Próximo passo ▶</button>
+      <button class="btn ghost" id="rever" aria-label="Ver de novo">↻</button>
+    </div>
+    <div class="passo" id="passo"></div>
+    <button class="btn go" id="irQuestoes" disabled>Ir para as questões da missão →</button>
+    <p class="amostra">Amostra para aprovação. Na versão final, este botão abre as questões 1 e 2.</p>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const EX=[
+  {tipo:'lousa', falas:[
+    'Exemplo um. Esta questão é só para pensar, não precisa de foto. Primeiro, o embarque: quatro reais. Ele é fixo, não muda com os quilômetros.',
+    'Por isso o quatro fica sozinho na fórmula: mais quatro.',
+    'Agora, cada quilômetro custa dois reais. Esse valor muda com o xis, que é o número de quilômetros.',
+    'Então o dois multiplica o xis: dois xis.',
+    'Juntando tudo: ípsilon igual a dois xis mais quatro.'
+  ]},
+  {tipo:'caderno', falas:[
+    'Exemplo dois. Esta conta vai na foto do caderno. Comece escrevendo o número da questão.',
+    'Escreva a fórmula: ípsilon igual a dois xis mais quatro.',
+    'Anote o valor do xis: cinco quilômetros.',
+    'Troque o xis pelo cinco, sempre entre parênteses: dois vezes, abre parêntese, cinco, fecha parêntese, mais quatro.',
+    'Primeiro multiplica: dois vezes cinco dá dez. Fica dez mais quatro.',
+    'Depois soma: dez mais quatro dá catorze.',
+    'Escreva a resposta e faça um círculo em volta: catorze reais.',
+    'Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra.'
+  ]}
+];
+let ex=0, passo=0; const visto=[false,false];
+
+/* ---------- narração (amostra: voz do navegador; na versão final, a mesma voz gravada das outras atividades) ---------- */
+let NARR=true;
+function falar(t){ try{speechSynthesis.cancel(); if(!NARR||!t) return; const u=new SpeechSynthesisUtterance(t); u.lang='pt-BR'; u.rate=1; const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u);}catch(e){} }
+$('#narr').onclick=()=>{NARR=!NARR;$('#narr').textContent=NARR?'🔊 Narração ligada':'🔇 Narração desligada';NARR?falar(EX[ex].falas[Math.max(0,passo-1)]):speechSynthesis.cancel()};
+
+/* ---------- lousa: giz escrevendo letra por letra ---------- */
+const LOUSA=$$('#lousa .ln');
+let timer=null;
+function lousaMostra(n,animar){
+  clearInterval(timer);
+  LOUSA.forEach((el,i)=>{ if(i<n-1||(i===n-1&&!animar)) el.textContent=el.dataset.txt; else if(i>=n) el.textContent=''; });
+  if(animar&&n>0){ const el=LOUSA[n-1],t=el.dataset.txt; let k=0; el.textContent='';
+    timer=setInterval(()=>{ el.textContent=t.slice(0,++k); if(k>=t.length) clearInterval(timer); }, 45); }
+}
+
+/* ---------- caderno: lápis escrevendo uma linha por vez ---------- */
+const LINHAS=$$('#linhas .ln');
+const lapis=$('#lapis'); let anim=null;
+function esconderCirculo(){ $$('#caderno .circ').forEach(e=>e.remove()); }
+function circular(animar){
+  esconderCirculo(); const r=$('#resp'), c=$('#caderno');
+  const a=r.getBoundingClientRect(), b=c.getBoundingClientRect();
+  const w=a.width+34, h=a.height+12;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','circ');
+  s.setAttribute('width',w); s.setAttribute('height',h); s.style.left=(a.left-b.left-17)+'px'; s.style.top=(a.top-b.top-6)+'px';
+  s.innerHTML=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2-4}" ry="${h/2-4}" transform="rotate(-3 ${w/2} ${h/2})"/>`;
+  c.appendChild(s); const e=s.querySelector('ellipse'), L=e.getTotalLength();
+  e.style.strokeDasharray=L; e.style.strokeDashoffset=animar?L:0;
+  if(animar){ e.getBoundingClientRect(); e.style.transition='stroke-dashoffset .7s ease-in-out'; e.style.strokeDashoffset=0; }
+}
+function escrever(linha,pronto){
+  const partes=[...linha.querySelectorAll('.escrita')], c=$('#caderno');
+  let i=0;
+  const prox=()=>{
+    if(i>=partes.length){ lapis.classList.remove('on'); pronto&&pronto(); return; }
+    const el=partes[i++], dur=Math.max(450, el.textContent.length*70), t0=performance.now();
+    el.classList.remove('ok'); lapis.classList.add('on');
+    const passo=t=>{
+      const p=Math.min(1,(t-t0)/dur), a=el.getBoundingClientRect(), b=c.getBoundingClientRect();
+      el.style.clipPath=`inset(-10px ${(1-p)*100}% -10px 0)`;
+      lapis.style.left=(a.left-b.left+a.width*p-4)+'px'; lapis.style.top=(a.top-b.top+a.height*0.72-42)+'px';
+      if(p<1) anim=requestAnimationFrame(passo); else { el.classList.add('ok'); el.style.clipPath=''; prox(); }
+    };
+    anim=requestAnimationFrame(passo);
+  };
+  prox();
+}
+function cadernoMostra(n,animar){
+  cancelAnimationFrame(anim); lapis.classList.remove('on');
+  const nl=Math.min(n,LINHAS.length);
+  const final=n>LINHAS.length;
+  LINHAS.forEach((ln,i)=>ln.querySelectorAll('.escrita').forEach(e=>{e.style.clipPath='';e.classList.toggle('ok',i<nl&&(final||!(animar&&i===nl-1)))}));
+  esconderCirculo();
+  $('#moldura').classList.toggle('on',final); $('#check').classList.toggle('on',final);
+  if(final){ circular(false); return; }
+  if(animar&&nl>0) escrever(LINHAS[nl-1],()=>{ if(nl===LINHAS.length) circular(true); });
+  else if(nl===LINHAS.length) circular(false);
+}
+
+/* ---------- controle de passos ---------- */
+function total(){ return EX[ex].falas.length; }
+function mostrar(animar){
+  if(ex===0) lousaMostra(passo,animar); else cadernoMostra(passo,animar);
+  $('#legenda').textContent = passo===0 ? 'Toque na folha para começar.' : EX[ex].falas[passo-1];
+  $('#passo').textContent = `Passo ${passo} de ${total()}`;
+  $('#voltar').disabled = passo===0;
+  $('#prox').disabled = passo>=total();
+  $('#prox').textContent = passo>=total() ? '✔ Exemplo completo' : (passo===0?'Começar ▶':'Próximo passo ▶');
+  $('#toque'+ex).style.display = passo>=total() ? 'none' : '';
+  if(passo>=total()){ visto[ex]=true; $$('#abas button')[ex].classList.add('visto'); }
+  $('#irQuestoes').disabled = !(visto[0]&&visto[1]);
+  if(animar||passo===0) falar(passo?EX[ex].falas[passo-1]:'');
+}
+function avancar(){ if(passo<total()){ passo++; mostrar(true); } }
+$('#prox').onclick=avancar;
+$('#lousa').onclick=avancar; $('#caderno').onclick=avancar;
+$('#voltar').onclick=()=>{ if(passo>0){ passo--; mostrar(false); falar(passo?EX[ex].falas[passo-1]:''); } };
+$('#rever').onclick=()=>{ passo=0; mostrar(false); };
+$$('#abas button').forEach(b=>b.onclick=()=>{
+  ex=+b.dataset.ex; passo=0;
+  $$('#abas button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#ex0').hidden=ex!==0; $('#ex1').hidden=ex!==1; mostrar(false);
+});
+$('#irQuestoes').onclick=()=>alert('Na versão final, aqui começam as questões 1 e 2 da missão.');
+document.fonts.ready.then(()=>mostrar(false));
+mostrar(false);
+</script>
+</body>
+</html>
