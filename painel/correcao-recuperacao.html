@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Correção da recuperação</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{--paper:#EEF3F9;--card:#fff;--line:#CFDCEB;--ink:#15223D;--muted:#53627C;--red:#E03A2B;--blue:#2360D8;--green:#0F8F58;--orange:#EA9200;--ok-bg:#E4F5EC;--err-bg:#FDE8E6;--tip-bg:#FFF6E0;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
+.eyebrow{font-weight:800;font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.btn{font:inherit;font-weight:800;border-radius:12px;padding:.5em 1em;min-height:46px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.sm{min-height:38px;padding:.25em .7em;font-size:.88em}
+input.txt{font:inherit;border:2px solid #C3D4E8;border-radius:10px;padding:.5em .7em;min-height:46px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.abas{display:flex;gap:8px;flex-wrap:wrap}
+.abas button{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:.35em .9em;min-height:42px;cursor:pointer}
+.abas button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.resumo div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:800}
+.resumo b{display:block;font-family:"Baloo 2";font-size:1.7em;line-height:1}
+.aluno{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.aluno>summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.aluno>summary::-webkit-details-marker{display:none}
+.aluno .nome{font-weight:900}
+.aluno .sub{color:var(--muted);font-size:.85em;font-weight:700}
+.nota{font-family:"Baloo 2";font-size:1.6em;line-height:1;text-align:right}
+.nota small{font-size:.5em;color:var(--muted)}
+.pend{display:inline-block;background:var(--tip-bg);color:#7A4B00;border:1.5px solid var(--orange);border-radius:8px;padding:0 .45em;font-size:.78em;font-weight:900}
+.okb{display:inline-block;background:var(--ok-bg);color:#0A5C39;border:1.5px solid var(--green);border-radius:8px;padding:0 .45em;font-size:.78em;font-weight:900}
+.corpo{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+table{border-collapse:collapse;width:100%;font-size:.92em}
+th,td{border-bottom:1px solid #E7EDF5;padding:6px 4px;text-align:left;vertical-align:middle}
+th{font-size:.85em;color:var(--muted)}
+.cx{display:flex;gap:6px}
+.cx button{font:inherit;font-weight:900;font-size:.85em;border:2px solid var(--line);background:#fff;border-radius:10px;min-width:58px;min-height:38px;cursor:pointer}
+.cx button.sim.on{background:var(--green);border-color:var(--green);color:#fff}
+.cx button.nao.on{background:var(--red);border-color:var(--red);color:#fff}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fotos a{display:block;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#F3F5F8;text-decoration:none;color:var(--ink);font-weight:800;font-size:.82em}
+.fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.fotos span{display:block;padding:3px 6px}
+.muted{color:var(--muted)}
+.fb{font-weight:800;border-radius:10px;padding:.5em .8em}
+.fb.erro{background:var(--err-bg);color:#8A1F15}
+.fb.ok{background:var(--ok-bg);color:#0A5C39}
+.falta li{margin:2px 0}
+#app[hidden],#login[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Só para o professor · não compartilhe</div>
+    <h1>Correção da recuperação</h1>
+    <p class="muted">Funções · 9º ano 1, 2 e 4. Abra cada aluno, olhe as fotos e marque se a conta do caderno está certa. A nota se atualiza na hora.</p>
+  </header>
+
+  <section class="card" id="login">
+    <label><b>Chave do professor</b><input class="txt" id="chave" type="password" autocomplete="current-password"></label>
+    <div class="row"><button class="btn" id="entrar">Abrir correção</button></div>
+    <div id="fb-login"></div>
+  </section>
+
+  <section id="app" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="abas" id="abasAtiv"></div>
+    <div class="resumo" id="resumo"></div>
+    <div class="row">
+      <div class="abas" id="filtro">
+        <button data-f="entregues" class="on">Entregues</button><button data-f="pendentes">Falta corrigir</button><button data-f="faltam">Não entregaram</button>
+      </div>
+      <button class="btn ghost sm" id="atualizar">↻ Atualizar</button>
+      <button class="btn ghost sm" id="csv">⬇ Baixar planilha (CSV)</button>
+    </div>
+    <div id="lista" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+</div>
+<script>
+const API='https://jzepdmolnoobgbgdavyf.supabase.co/functions/v1/funcoes-9ano',API_KEY='sb_publishable_wjcJ0tnDxK9ucEu3B3vchQ_CtMn6R8M';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const QTXT={
+ 'elisa-rec-afim-0512':{q1:'Fórmula do barco (y = 3x + 5)',q2:'6 km → R$ 23',q3:'R$ 32 → 9 km',q4:'y = 4x − 2, x = 5 → 18',q5:'Tabela y = 2x + 1 → 1, 3, 5, 7, 9',q6:'Fórmula da tabela (y = 3x + 1)',q7:'Jorge 4 km → R$ 17',q8:'10 km → Jorge, R$ 29'},
+ 'elisa-rec-2grau-0512':{q1:'Fórmula da área (y = x²)',q2:'Lado 7 → 49 m²',q3:'x² − 3, x = −4 → 13',q4:'2x² + 1, x = 3 → 19',q5:'Tabela x² + 2 → 6, 3, 2, 3, 6',q6:'Fórmula da tabela (y = 3x²)',q7:'t = 3 → 15',q8:'Altura máxima → 16'}
+};
+const FOTOQ={1:['q2'],2:['q3','q4'],3:['q5'],4:['q7','q8']};
+let CH='',DADOS=null,ativ=0,filtro='entregues';
+try{CH=localStorage.getItem('rec-prof')||''}catch(e){}
+$('#chave').value=CH;
+const fmt=v=>String(Math.round(v*10)/10).replace('.',',');
+const quando=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Manaus',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(rota,corpo){
+  const r=await fetch(API+'/'+rota,{method:corpo?'POST':'GET',headers:{apikey:API_KEY,'x-prof':CH,...(corpo?{'Content-Type':'application/json'}:{})},body:corpo?JSON.stringify(corpo):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Falha de conexão.');return d;
+}
+function nota(A,a){
+  let auto=0,cad=0,pend=0;
+  Object.keys(QTXT[A.id]).forEach(q=>{const it=a.itens&&a.itens[q],form=A.formula.includes(q);
+    if(it&&it.ok) auto+=form?1:.5;
+    if(!form){const c=a.correcoes[q]; if(c===true) cad+=.5; else if(c===undefined) pend++;}});
+  return {auto,cad,total:auto+cad,pend};
+}
+function situacao(it){ if(!it) return '—'; if(it.ok) return it.t===1?'✔ 1ª':'✔ '+it.t+'ª'; if(it.rev) return '💡 viu resp.'; return '—'; }
+async function carregar(){
+  $('#fb-login').className='fb';$('#fb-login').textContent='Carregando…';
+  try{ DADOS=await api('correcao'); try{localStorage.setItem('rec-prof',CH)}catch(e){}
+    $('#login').hidden=true; $('#app').hidden=false; desenhar(); }
+  catch(e){ $('#login').hidden=false; $('#fb-login').className='fb erro'; $('#fb-login').textContent=e.message; }
+}
+$('#entrar').onclick=()=>{CH=$('#chave').value.trim();carregar()};
+$('#chave').onkeydown=e=>{if(e.key==='Enter')$('#entrar').click()};
+$('#atualizar').onclick=carregar;
+$$('#filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;$$('#filtro button').forEach(x=>x.classList.toggle('on',x===b));desenhar()});
+function desenhar(){
+  const abertos=new Set($$('details.aluno[open]').map(d=>d.dataset.id));
+  $('#abasAtiv').innerHTML=DADOS.atividades.map((A,i)=>`<button data-i="${i}" class="${i===ativ?'on':''}">${esc(A.titulo)}</button>`).join('');
+  $$('#abasAtiv button').forEach(b=>b.onclick=()=>{ativ=+b.dataset.i;desenhar()});
+  const A=DADOS.atividades[ativ], reais=A.alunos.filter(a=>!a.teste), ent=A.alunos.filter(a=>a.entrega);
+  const pendCorr=ent.filter(a=>nota(A,a).pend>0);
+  $('#resumo').innerHTML=`<div><b>${reais.length}</b>podem fazer</div><div><b>${reais.filter(a=>a.entrega).length}</b>entregaram</div><div><b>${pendCorr.filter(a=>!a.teste).length}</b>falta corrigir</div><div><b>${reais.filter(a=>!a.entrega).length}</b>não entregaram</div>`;
+  const ord=(x,y)=>x.turma.localeCompare(y.turma)||x.ordem-y.ordem;
+  if(filtro==='faltam'){
+    const g={}; reais.filter(a=>!a.entrega).sort(ord).forEach(a=>(g[a.turma]=g[a.turma]||[]).push(a));
+    $('#lista').innerHTML=Object.keys(g).length?Object.entries(g).map(([t,l])=>`<div class="card"><b>${t.replace('º ','º ano ')} · ${l.length}</b><ul class="falta">${l.map(a=>`<li>${esc(a.nome)}${a.fotos.length?` <span class="muted">(${a.fotos.length} foto${a.fotos.length>1?'s':''} enviada${a.fotos.length>1?'s':''}, ainda não entregou)</span>`:''}</li>`).join('')}</ul></div>`).join(''):'<p class="muted">Todos entregaram.</p>';
+    return;
+  }
+  const lista=(filtro==='pendentes'?pendCorr:ent).slice().sort(ord);
+  $('#lista').innerHTML=lista.length?lista.map(a=>{
+    const n=nota(A,a);
+    const linhas=Object.entries(QTXT[A.id]).map(([q,txt])=>{const form=A.formula.includes(q),it=a.itens&&a.itens[q],c=a.correcoes[q];
+      return `<tr><td><b>${q.toUpperCase()}</b> <span class="muted">${esc(txt)}</span></td><td>${situacao(it)}</td><td>${it&&it.ok?fmt(form?1:.5):'0'}</td>
+        <td>${form?'<span class="muted">sem foto</span>':`<div class="cx" data-q="${q}"><button class="sim${c===true?' on':''}" title="Conta certa no caderno">✔ 0,5</button><button class="nao${c===false?' on':''}" title="Conta errada ou ausente">✘ 0</button></div>`}</td></tr>`}).join('');
+    const fotos=[1,2,3,4].map(m=>{const f=a.fotos.find(x=>x.missao===m);return f&&f.url?`<a href="${f.url}" target="_blank" rel="noopener"><img src="${f.url}" alt="Foto da missão ${m}" loading="lazy"><span>Missão ${m} · ${FOTOQ[m].map(x=>x.toUpperCase()).join(' e ')}</span></a>`:`<a><span>Missão ${m}: sem foto</span></a>`}).join('');
+    return `<details class="aluno" data-id="${a.id}"${abertos.has(a.id)?' open':''}><summary><div><div class="nome">${esc(a.nome)}${a.teste?' <span class="muted">(teste)</span>':''}</div><div class="sub">${a.turma.replace('º ','º ano ')} · entregue ${quando(a.entrega.enviada_em)}</div></div>
+      <div class="nota">${fmt(n.total)}<small> /8</small><br>${n.pend?`<span class="pend">corrigir ${n.pend}</span>`:'<span class="okb">corrigida</span>'}</div></summary>
+      <div class="corpo"><table><thead><tr><th>Questão</th><th>Site</th><th>Pts</th><th>Caderno</th></tr></thead><tbody>${linhas}</tbody></table>
+      <p class="muted">Automático: <b>${fmt(n.auto)}</b> · Caderno: <b>${fmt(n.cad)}</b> · Total: <b>${fmt(n.total)} de 8</b></p>
+      <div class="fotos">${fotos}</div><div class="fb st"></div></div></details>`;
+  }).join(''):`<p class="muted">${filtro==='pendentes'?'Nada para corrigir agora.':'Ninguém entregou ainda.'}</p>`;
+  $$('.cx button').forEach(b=>b.onclick=async ev=>{
+    const det=b.closest('details'),aluno=A.alunos.find(x=>x.id===det.dataset.id),q=b.parentNode.dataset.q,sim=b.classList.contains('sim');
+    const atual=aluno.correcoes[q],novo=(atual===sim)?null:sim, st=det.querySelector('.st');
+    b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{ await api('corrigir',{atividade:A.id,aluno_id:aluno.id,questao:q,conta_ok:novo}); if(novo===null) delete aluno.correcoes[q]; else aluno.correcoes[q]=novo; desenhar(); }
+    catch(e){ st.className='fb erro st'; st.textContent='✘ '+e.message; b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=false); }
+  });
+}
+$('#csv').onclick=()=>{
+  const A=DADOS.atividades[ativ],linhas=[['Turma','Nº','Nome','Entregou','Entregue em','Automático','Caderno','Nota da recuperação (0 a 8)','Falta corrigir']];
+  A.alunos.filter(a=>!a.teste).sort((x,y)=>x.turma.localeCompare(y.turma)||x.ordem-y.ordem).forEach(a=>{const n=a.entrega?nota(A,a):null;
+    linhas.push([a.turma,a.ordem,a.nome,a.entrega?'sim':'não',a.entrega?quando(a.entrega.enviada_em):'',n?fmt(n.auto):'',n?fmt(n.cad):'',n?fmt(n.total):'',n?n.pend:'']);});
+  const csv='﻿'+linhas.map(l=>l.map(v=>/[;"\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=(ativ?'recuperacao-B-2grau':'recuperacao-A-afim')+'.csv';a.click();
+};
+if(CH) carregar();
+</script>
+</body>
+</html>

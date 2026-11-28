@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recuperação A · Função afim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --paper:#EEF3F9; --card:#FFFFFF; --line:#CFDCEB; --grid-minor:#E8EEF6; --grid-major:#C3D4E8;
+  --ink:#15223D; --muted:#53627C;
+  --red:#E03A2B; --blue:#2360D8; --green:#0F8F58; --orange:#EA9200;
+  --ok-bg:#E4F5EC; --err-bg:#FDE8E6; --tip-bg:#FFF6E0;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",Consolas,ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+header.top{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.eyebrow{font-weight:800;font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+h1,h2{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,46px)}
+h2{font-size:clamp(25px,5.6vw,34px)}
+p{margin:0}
+b.r{color:var(--red)} b.g{color:var(--green)} b.o{color:var(--orange)} b.bl{color:var(--blue)}
+.steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.steps button{font:inherit;font-weight:800;font-size:.8em;min-width:38px;height:38px;border-radius:19px;border:2px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;padding:0 10px}
+.steps button.feito{border-color:var(--green);color:var(--green)}
+.steps button.atual{background:var(--ink);border-color:var(--ink);color:#fff}
+.steps button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+section.mis{display:none}
+section.mis.on{display:flex;animation:in .35s ease-out}
+@keyframes in{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tarefa{display:flex;flex-direction:column;gap:10px;border-top:2px dashed var(--line);padding-top:14px}
+.tarefa h3{margin:0;font-size:1.02em;font-weight:800}
+.tarefa h3 span{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:0 .45em;margin-right:6px;font-size:.85em}
+.graph{position:relative;width:100%;aspect-ratio:1/1;max-height:72vh;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;touch-action:manipulation}
+.graph.wide{aspect-ratio:5/4}
+.graph canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:800;font-size:.95em;border-radius:12px;padding:.6em 1.05em;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;min-height:48px}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.formula{font-family:var(--f-num);font-weight:700;font-size:1.1em;background:var(--paper);border-radius:10px;padding:.35em .7em;align-self:flex-start}
+.fb{display:none;font-weight:700;border-radius:10px;padding:.6em .8em;border-left:6px solid}
+.fb.ok{display:block;background:var(--ok-bg);border-color:var(--green);color:#0A5C39}
+.fb.erro{display:block;background:var(--err-bg);border-color:var(--red);color:#8A1F15}
+.fb.rev{display:block;background:var(--tip-bg);border-color:var(--orange);color:#6B4500}
+.fb small{font-weight:600;opacity:.8}
+.dica{background:var(--tip-bg);border-left:6px solid var(--orange);border-radius:10px;padding:.6em .8em;font-weight:700}
+table{border-collapse:collapse;font-family:var(--f-num);width:100%;max-width:420px}
+th,td{padding:.3em .4em;text-align:center;border:2px solid var(--line)}
+th{font-family:var(--f-body);font-weight:800;background:var(--paper)}
+td input{width:100%;max-width:5.5em}
+input.num{font:inherit;font-family:var(--f-num);font-weight:700;font-size:1em;text-align:center;border:2px solid var(--grid-major);border-radius:10px;padding:.35em .4em;min-height:44px;background:#fff;color:var(--ink);width:6em}
+input.num.certo{border-color:var(--green);background:var(--ok-bg)}
+input.num.errado{border-color:var(--red);background:var(--err-bg)}
+input.txt{font:inherit;border:2px solid var(--grid-major);border-radius:10px;padding:.5em .7em;min-height:48px;width:100%;background:#fff;color:var(--ink)}
+select.txt{font:inherit;border:2px solid var(--grid-major);border-radius:10px;padding:.5em .7em;min-height:48px;background:#fff;color:var(--ink)}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.opcoes button{font:inherit;font-weight:800;font-family:var(--f-num);border:2px solid var(--grid-major);background:#fff;color:var(--ink);border-radius:12px;padding:.6em;min-height:52px;cursor:pointer}
+.opcoes button.sel{border-color:var(--blue);background:#E6EEFC;color:var(--blue)}
+.opcoes.txtopc button{font-family:var(--f-body)}
+.slider{display:grid;grid-template-columns:2em minmax(0,1fr) 3.6em;align-items:center;gap:10px;font-weight:800;font-size:1.1em}
+.slider output{font-family:var(--f-num);text-align:right}
+input[type=range]{width:100%;height:36px}
+.eq{font-family:var(--f-num);font-weight:700;font-size:clamp(24px,6vw,34px)}
+.eq .a{color:var(--red)} .eq .b{color:var(--green)}
+.class-list{display:flex;flex-direction:column;gap:10px}
+.class-item{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.class-item .f{font-family:var(--f-num);font-weight:700}
+.class-item .row button{flex:1;min-width:120px}
+.class-item.certo{border-color:var(--green);background:var(--ok-bg)}
+.class-item.errado{border-color:var(--red);background:var(--err-bg)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.88em;font-weight:700;color:var(--muted)}
+.leg i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:4px}
+.next{display:none}
+.next.on{display:flex}
+.resumo table{max-width:none;font-family:var(--f-body)}
+.resumo td{text-align:left}
+.resumo td:last-child{text-align:center;white-space:nowrap}
+.selo{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,9vw,52px);line-height:1;color:var(--green)}
+.muted{color:var(--muted);font-size:.9em}
+.entrega{display:flex;flex-direction:column;gap:10px;border:2px solid var(--orange);background:var(--tip-bg);border-radius:14px;padding:14px;font-weight:700}
+.entrega.feita{border-color:var(--green);background:var(--ok-bg);color:#0A5C39}
+.entrega small{font-weight:600;word-break:break-all}
+a{color:var(--blue);font-weight:800}
+.btn.narr{align-self:flex-start;min-height:42px;padding:.35em .9em;font-size:.88em}
+.btn.ouvir{align-self:flex-start;min-height:42px;padding:.3em .9em;font-size:.88em;border-color:var(--blue);color:var(--blue)}
+@media (prefers-reduced-motion:reduce){section.mis.on{animation:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
+</head>
+<body>
+<style>
+/* ===== Recuperação: avisos, exemplos animados e fotos ===== */
+.etq{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-weight:900;border-radius:12px;padding:.3em .75em;font-size:.9em;line-height:1.3}
+.etq.foto{background:var(--tip-bg);color:#7A4B00;border:2px solid var(--orange)}
+.etq.pensa{background:#EEF0FF;color:#3B3FA8;border:2px solid #8A8FE8}
+.aviso-foto{background:var(--tip-bg);border:2px solid var(--orange);border-radius:14px;padding:12px 14px;font-weight:800;color:#6B4500;display:flex;gap:10px;align-items:flex-start}
+.aviso-foto span{font-size:1.6em;line-height:1}
+.selq{font-style:normal;display:inline-block;font-size:.78em;font-weight:900;border-radius:8px;padding:.05em .5em;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.selq.foto{background:var(--tip-bg);color:#7A4B00;border:1.5px solid var(--orange)}
+.selq.pensa{background:#EEF0FF;color:#3B3FA8;border:1.5px solid #8A8FE8}
+.fase-ex,.fase-q{display:flex;flex-direction:column;gap:14px}
+.fase-ex[hidden],.fase-q[hidden]{display:none}
+.abas{display:flex;gap:8px;flex-wrap:wrap}
+.abas button{font:inherit;font-weight:800;font-size:.85em;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:.35em .85em;min-height:44px;cursor:pointer}
+.abas button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.abas button.visto:not(.on){border-color:var(--green);color:var(--green)}
+.enun{font-weight:700}
+.enun b{color:var(--blue)}
+.exb{display:flex;flex-direction:column;gap:10px}
+.exb[hidden]{display:none}
+/* lousa */
+.lousa{position:relative;background:#1F4A3A;border:10px solid #8B5E34;border-radius:14px;min-height:280px;padding:16px 16px 26px;color:#F4F7F2;font-family:"Caveat",cursive;font-weight:700;font-size:clamp(25px,6.4vw,34px);line-height:1.35;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.lousa .ln{display:block;white-space:pre-wrap;min-height:1.35em}
+.lousa .ama{color:#FFE27A} .lousa .azu{color:#9CC8FF} .lousa .ros{color:#FF9EB0} .lousa .grande{font-size:1.35em}
+/* caderno */
+.caderno{position:relative;background:#FFFEF8;border-radius:6px 14px 14px 6px;padding:0 10px 0 58px;cursor:pointer;
+  background-image:linear-gradient(90deg,transparent 45px,#F2A0A0 45px,#F2A0A0 47px,transparent 47px),repeating-linear-gradient(#FFFEF8 0 43px,#B9D3F0 43px 45px);
+  background-position:0 0,0 22px;box-shadow:0 2px 0 #E2DCC8,0 6px 18px rgba(21,34,61,.12);border:1px solid #E2DCC8;overflow:hidden}
+.caderno .furos{position:absolute;left:13px;top:40px;bottom:30px;display:flex;flex-direction:column;justify-content:space-around}
+.caderno .furos i{display:block;width:15px;height:15px;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.caderno .linhas{padding:30px 0 48px}
+.caderno .ln{position:relative;display:block;height:45px;line-height:45px;white-space:nowrap;font-family:"Caveat",cursive;font-weight:700;font-size:clamp(25px,6.6vw,36px);color:#2B2F3A}
+.caderno .azu{color:var(--blue)} .caderno .q{color:var(--red)}
+.escrita{display:inline-block;clip-path:inset(0 100% 0 0)}
+.escrita.ok{clip-path:none}
+.circ{position:absolute;pointer-events:none;overflow:visible}
+.circ ellipse{fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.lapis{position:absolute;width:46px;height:46px;pointer-events:none;opacity:0;transition:opacity .2s;transform-origin:4px 42px;z-index:5;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.lapis.on{opacity:1;animation:mexe .18s ease-in-out infinite alternate}
+@keyframes mexe{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(3deg) translateY(-2px)}}
+.moldura{position:absolute;inset:10px;pointer-events:none;opacity:0;transition:opacity .5s}
+.moldura.on{opacity:1}
+.moldura i{position:absolute;width:38px;height:38px;border:5px solid var(--green)}
+.moldura i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.moldura i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.moldura i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.moldura i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.moldura span{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-family:var(--f-body);font-weight:900;font-size:15px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.toque{position:absolute;right:12px;bottom:10px;font-family:var(--f-body);font-size:14px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px;animation:pisca 1.6s ease-in-out infinite}
+.lousa .toque{background:rgba(0,0,0,.35);color:#E9F2EA}
+@keyframes pisca{50%{opacity:.35}}
+.check{display:none;flex-direction:column;gap:8px;background:var(--ok-bg);border:2px solid var(--green);border-radius:14px;padding:12px 14px;color:#0A5C39;font-weight:800}
+.check.on{display:flex;animation:in .4s ease-out}
+.check ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.check .dicas{color:#155E3C;font-weight:700;font-size:.92em}
+.legenda{background:#F6F9FD;border-left:6px solid var(--blue);border-radius:10px;padding:.6em .8em;font-weight:800;min-height:3.2em}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.passo{font-family:var(--f-num);font-weight:700;font-size:.85em;color:var(--muted);text-align:center}
+.rever-ex{align-self:flex-start;min-height:42px;padding:.3em .9em;font-size:.88em}
+/* foto do caderno */
+.fotobox{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--orange);background:#FFFBF1;border-radius:14px;padding:14px}
+.fotobox h3{margin:0;font-size:1.05em;font-weight:900}
+.fotobox.ok{border-style:solid;border-color:var(--green);background:var(--ok-bg)}
+.fotobox .thumb img{display:block;max-width:100%;max-height:260px;border-radius:10px;border:2px solid var(--line);background:#fff}
+.fotobox .thumb p{font-weight:800;color:#0A5C39}
+.modal{position:fixed;inset:0;background:rgba(21,34,61,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal[hidden]{display:none}
+.mcard{background:#fff;border-radius:18px;padding:16px;max-width:560px;width:100%;max-height:96vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.mcard h3{margin:0;font-family:var(--f-display);font-size:1.5em}
+.mcard img{width:100%;max-height:56vh;object-fit:contain;border-radius:10px;border:2px solid var(--line);background:#F3F5F8}
+.mcard ul{margin:0;padding-left:0;list-style:none;font-weight:800;font-size:.92em;color:var(--muted)}
+.rfotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rfotos figure{margin:0;border:2px solid var(--line);border-radius:12px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.85em}
+.rfotos figure.falta{border-color:var(--red);background:var(--err-bg);color:#8A1F15}
+.rfotos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#F3F5F8}
+.rfotos .sem{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:8px;background:#fff;padding:6px}
+.ilustra{font-size:1.05em;font-weight:700;background:var(--paper);border-radius:12px;padding:.6em .8em}
+.tabelinha{max-width:360px}
+
+</style>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Matemática · 9º ano · Recuperação paralela da AV3</div>
+  <h1>Recuperação A · <span style="color:var(--blue)">Função afim</span></h1>
+  <div class="steps" id="steps"></div>
+</header>
+
+<!-- 0. Identificação -->
+<section class="mis card" data-n="0">
+  <h2>Antes de começar</h2>
+  <div class="aviso-foto"><span>📷</span><div><b>Separe o caderno e o lápis.</b> Algumas questões pedem <b>foto da conta no caderno</b>. Sem a foto, a missão não termina.</div></div>
+  <p>Esta recuperação vale <b>8 pontos</b>. Na sua nota fica a <b>maior</b>: a da atividade de 26/11 ou a desta recuperação. São 4 missões. Cada missão começa com um <b>exemplo</b> mostrando como fazer. Você tem <b>3 tentativas</b> em cada pergunta.</p>
+  <ul class="muted" style="margin:0;padding-left:1.2em">
+    <li>🧠 <b>Questões de fórmula</b>: só pensar, valem 1 ponto e não precisam de foto.</li>
+    <li>📷 <b>Questões de conta</b>: 0,5 pela resposta certa aqui + 0,5 pela conta no caderno.</li>
+    <li>A recuperação só pode ser <b>entregue uma vez</b>.</li>
+  </ul>
+  <label class="tarefa" style="border:0;padding:0">
+    <h3>Sua turma</h3>
+    <select class="txt" id="turma">
+      <option value="">Escolha a turma</option>
+      <option value="9º 1">9º ano 1</option>
+      <option value="9º 2">9º ano 2</option>
+      <option value="9º 4">9º ano 4</option>
+    </select>
+  </label>
+  <label class="tarefa" style="border:0;padding:0">
+    <h3>Seu nome</h3>
+    <select class="txt" id="aluno" disabled><option value="">Escolha a turma primeiro</option></select>
+  </label>
+  <p class="muted">Só aparece na lista quem não tirou 10 na atividade de função afim.</p>
+  <div class="fb" id="fb-ini"></div>
+  <div class="row"><button class="btn ghost" id="recarregar" hidden>Carregar nomes de novo</button><button class="btn go" id="comecar">Começar a recuperação</button></div>
+  <p class="muted" id="prazo-ini">Prazo: até 05/12 às 23h59 (horário de Manaus).</p>
+</section>
+
+<!-- 1. Barco-táxi -->
+<section class="mis card" data-n="1">
+  <div class="eyebrow">Missão 1</div>
+  <h2>O barco-táxi</h2>
+  <span class="etq foto">📷 Esta missão pede 1 foto do caderno</span>
+  <div class="fase-ex" id="ex-1"></div>
+  <div class="fase-q" hidden>
+    <button class="btn ghost rever-ex" type="button" onclick="fase(1,'ex')">📘 Rever os exemplos</button>
+    <div class="ilustra">🚤 O barco-táxi do seu Valdir cobra <b class="r">R$ 5,00 de embarque</b> e mais <b class="bl">R$ 3,00 por quilômetro</b>.</div>
+    <div class="tarefa">
+      <h3><span>1</span>Qual fórmula dá o preço y para x quilômetros?<em class="selq pensa">🧠 sem foto</em></h3>
+      <div class="opcoes" id="op1">
+        <button data-v="0">y = 5x + 3</button>
+        <button data-v="1">y = 3x + 5</button>
+        <button data-v="2">y = 8x</button>
+        <button data-v="3">y = 3x</button>
+      </div>
+      <div class="fb" id="fb-q1"></div>
+    </div>
+    <div class="tarefa">
+      <h3><span>2</span>Quanto custa uma viagem de 6 km?<em class="selq foto">📷 no caderno</em></h3>
+      <div class="row"><b>R$</b> <input class="num" id="i2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="preço em reais"> <button class="btn" id="c2">Conferir</button></div>
+      <div class="fb" id="fb-q2"></div>
+    </div>
+    <div id="foto-1"></div>
+    <div class="row next"><button class="btn go" data-prox>Próxima missão →</button></div>
+  </div>
+</section>
+
+<!-- 2. Caminho de volta -->
+<section class="mis card" data-n="2">
+  <div class="eyebrow">Missão 2</div>
+  <h2>O caminho de volta</h2>
+  <span class="etq foto">📷 Esta missão pede 1 foto do caderno</span>
+  <div class="fase-ex" id="ex-2"></div>
+  <div class="fase-q" hidden>
+    <button class="btn ghost rever-ex" type="button" onclick="fase(2,'ex')">📘 Rever os exemplos</button>
+    <div class="ilustra">🚤 Lembre: no barco-táxi do seu Valdir, o preço é <b>y = 3x + 5</b>.</div>
+    <div class="tarefa">
+      <h3><span>3</span>Uma viagem custou R$ 32,00. Quantos quilômetros ela teve?<em class="selq foto">📷 no caderno</em></h3>
+      <div class="row"><input class="num" id="i3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="quilômetros"> <b>km</b> <button class="btn" id="c3">Conferir</button></div>
+      <div class="fb" id="fb-q3"></div>
+    </div>
+    <div class="tarefa">
+      <h3><span>4</span>Na função y = 4x − 2, quanto vale y quando x = 5?<em class="selq foto">📷 no caderno</em></h3>
+      <div class="row"><b>y =</b> <input class="num" id="i4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="valor de y"> <button class="btn" id="c4">Conferir</button></div>
+      <div class="fb" id="fb-q4"></div>
+    </div>
+    <div id="foto-2"></div>
+    <div class="row next"><button class="btn go" data-prox>Próxima missão →</button></div>
+  </div>
+</section>
+
+<!-- 3. Tabela e fórmula -->
+<section class="mis card" data-n="3">
+  <div class="eyebrow">Missão 3</div>
+  <h2>Tabela e fórmula</h2>
+  <span class="etq foto">📷 Esta missão pede 1 foto do caderno</span>
+  <div class="fase-ex" id="ex-3"></div>
+  <div class="fase-q" hidden>
+    <button class="btn ghost rever-ex" type="button" onclick="fase(3,'ex')">📘 Rever os exemplos</button>
+    <div class="tarefa">
+      <h3><span>5</span>Complete a tabela de y = 2x + 1<em class="selq foto">📷 no caderno</em></h3>
+      <table id="tab5"><thead><tr><th>x</th><th>conta</th><th>y</th></tr></thead><tbody></tbody></table>
+      <div class="row"><button class="btn" id="c5">Conferir tabela</button></div>
+      <div class="fb" id="fb-q5"></div>
+      <div id="ver5" style="display:none"><div class="graph"><canvas id="cv5"></canvas></div><p class="muted">Os pontos da tabela ficam todos na mesma reta.</p></div>
+    </div>
+    <div class="tarefa">
+      <h3><span>6</span>Descubra a fórmula desta tabela<em class="selq pensa">🧠 sem foto</em></h3>
+      <table class="tabelinha"><tbody><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>1</td><td>4</td><td>7</td><td>10</td></tr></tbody></table>
+      <div class="opcoes" id="op6">
+        <button data-v="0">y = x + 3</button>
+        <button data-v="1">y = 3x + 1</button>
+        <button data-v="2">y = 4x</button>
+        <button data-v="3">y = 3x</button>
+      </div>
+      <div class="fb" id="fb-q6"></div>
+    </div>
+    <div id="foto-3"></div>
+    <div class="row next"><button class="btn go" data-prox>Próxima missão →</button></div>
+  </div>
+</section>
+
+<!-- 4. Qual barco compensa? -->
+<section class="mis card" data-n="4">
+  <div class="eyebrow">Missão 4</div>
+  <h2>Qual barco compensa?</h2>
+  <span class="etq foto">📷 Esta missão pede 1 foto do caderno</span>
+  <div class="fase-ex" id="ex-4"></div>
+  <div class="fase-q" hidden>
+    <button class="btn ghost rever-ex" type="button" onclick="fase(4,'ex')">📘 Rever os exemplos</button>
+    <div class="ilustra">🚤 Seu Valdir: <b class="r">y = 3x + 5</b><br>⛵ Seu Jorge: <b class="bl">y = 2x + 9</b></div>
+    <div class="tarefa">
+      <h3><span>7</span>Quanto custa uma viagem de 4 km na lancha do seu Jorge?<em class="selq foto">📷 no caderno</em></h3>
+      <div class="row"><b>R$</b> <input class="num" id="i7" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="preço em reais"> <button class="btn" id="c7">Conferir</button></div>
+      <div class="fb" id="fb-q7"></div>
+    </div>
+    <div class="tarefa">
+      <h3><span>8</span>Numa viagem de 10 km, quem cobra mais barato?<em class="selq foto">📷 no caderno</em></h3>
+      <div class="opcoes txtopc" id="op8">
+        <button data-v="0">Seu Valdir, R$ 35</button>
+        <button data-v="1">Seu Jorge, R$ 29</button>
+        <button data-v="2">Os dois cobram igual</button>
+      </div>
+      <div class="fb" id="fb-q8"></div>
+    </div>
+    <div class="tarefa" id="ver8" style="display:none">
+      <h3><span>👀</span>Veja no gráfico</h3>
+      <div class="leg"><span><i style="border-color:var(--red)"></i>Seu Valdir</span><span><i style="border-color:var(--blue)"></i>Seu Jorge</span></div>
+      <div class="graph"><canvas id="cv8"></canvas></div>
+      <p class="muted">As retas se cruzam em x = 4: com 4 km os dois cobram R$ 17. Depois disso, a lancha do seu Jorge fica mais barata.</p>
+    </div>
+    <div id="foto-4"></div>
+    <div class="row next"><button class="btn go" data-prox>Ver meu resultado →</button></div>
+  </div>
+</section>
+
+<!-- 5. Resultado -->
+<section class="mis card resumo" data-n="5">
+  <div class="eyebrow">Resultado</div>
+  <h2 id="r-nome"></h2>
+  <p id="r-info" class="muted"></p>
+  <div class="selo" id="r-selo"></div>
+  <p id="r-nota"></p>
+  <table><thead><tr><th>Pergunta</th><th>Situação</th></tr></thead><tbody id="r-tab"></tbody></table>
+  <p class="muted">✔ = acertou &nbsp;·&nbsp; 💡 = viu a resposta depois de 3 tentativas</p>
+  <h3 style="margin:0">📷 Suas fotos do caderno</h3>
+  <div class="rfotos" id="r-fotos"></div>
+  <div class="entrega" id="entrega">
+    <p id="env-status" role="status">Falta entregar para registrar sua recuperação.</p>
+    <div class="row"><button class="btn go" id="entregar">Entregar recuperação</button></div>
+  </div>
+  <div class="row"><button class="btn ghost" id="refazer">Refazer a atividade</button><button class="btn ghost" id="trocar">Trocar de aluno</button></div>
+</section>
+
+</div>
+
+<script>
+const KEY='rec-9ano-afim-0512';
+const ATIV_ID='elisa-rec-afim-0512';
+const ITENS={
+  q1:'Q1 · Fórmula do barco-táxi', q2:'Q2 · Viagem de 6 km',
+  q3:'Q3 · Km de uma viagem de R$ 32', q4:'Q4 · y = 4x − 2 para x = 5',
+  q5:'Q5 · Tabela de y = 2x + 1', q6:'Q6 · Fórmula da tabela',
+  q7:'Q7 · 4 km com o seu Jorge', q8:'Q8 · Quem é mais barato em 10 km'
+};
+const MISSOES={1:['q1','q2'],2:['q3','q4'],3:['q5','q6'],4:['q7','q8']};
+const FORMULA=['q1','q6'];
+const FOTO_MIS={1:'Q2',2:'Q3 e Q4',3:'Q5 (a tabela)',4:'Q7 e Q8'};
+const TITULO_ATIV='Recuperação A · Função afim';
+const DADOS={"final": "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra.", "exemplos": {"1": [{"tipo": "lousa", "q": 1, "enun": "A lancha da dona Rosa cobra <b>R$ 4,00</b> de embarque e <b>R$ 2,00</b> por km. Qual é a fórmula?", "linhas": [["Embarque: R$ 4 → é fixo", ""], ["fica sozinho: + 4", "ama"], ["Cada km: R$ 2 → muda", ""], ["multiplica o x: 2x", "azu"], ["y = 2x + 4", "ros grande"]], "falas": ["Exemplo da questão um. Esta é só para pensar, não precisa de foto. Primeiro, o embarque: quatro reais. Ele é fixo, não muda com os quilômetros.", "Por isso o quatro fica sozinho na fórmula: mais quatro.", "Agora, cada quilômetro custa dois reais. Esse valor muda com o xis, que é o número de quilômetros.", "Então o dois multiplica o xis: dois xis.", "Juntando tudo: ípsilon igual a dois xis mais quatro."]}, {"tipo": "caderno", "q": 2, "enun": "Na lancha da dona Rosa (<b>y = 2x + 4</b>), quanto custa uma viagem de <b>5 km</b>?", "linhas": ["y = 2x + 4", "x = <span class=\"azu\">5</span> km", "y = 2 · (<span class=\"azu\">5</span>) + 4", "y = 10 + 4", "y = 14", "R$ 14,00"], "falas": ["Exemplo da questão 2. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 2.", "Escreva a fórmula: ípsilon igual a dois xis mais quatro.", "Anote o valor do xis: cinco quilômetros.", "Troque o xis pelo cinco, sempre entre parênteses: dois vezes, abre parêntese, cinco, fecha parêntese, mais quatro.", "Primeiro multiplica: dois vezes cinco dá dez. Fica dez mais quatro.", "Depois soma: dez mais quatro dá catorze.", "Escreva a resposta e faça um círculo em volta: catorze reais.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}], "2": [{"tipo": "caderno", "q": 3, "enun": "Uma viagem na lancha da dona Rosa (<b>y = 2x + 4</b>) custou <b>R$ 20,00</b>. Quantos km ela teve?", "linhas": ["y = 2x + 4", "20 − 4 = 16", "16 ÷ 2 = 8", "confere: 2·(8) + 4 = 20 ✔", "8 km"], "falas": ["Exemplo da questão 3. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 3.", "Escreva a fórmula da lancha: ípsilon igual a dois xis mais quatro.", "Primeiro tire o embarque: vinte menos quatro dá dezesseis. Sobra o dinheiro dos quilômetros.", "Agora divida pelo preço de cada quilômetro: dezesseis dividido por dois dá oito.", "Confira: dois vezes, abre parêntese, oito, fecha parêntese, mais quatro, dá vinte. Certo!", "Escreva a resposta e circule: oito quilômetros.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}, {"tipo": "caderno", "q": 4, "enun": "Na função <b>y = 3x − 1</b>, quanto vale y quando <b>x = 4</b>?", "linhas": ["y = 3x − 1", "x = <span class=\"azu\">4</span>", "y = 3 · (<span class=\"azu\">4</span>) − 1", "y = 12 − 1", "y = 11"], "falas": ["Exemplo da questão 4. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 4.", "Escreva a fórmula: ípsilon igual a três xis menos um.", "Anote o valor do xis: quatro.", "Troque o xis pelo quatro, entre parênteses: três vezes, abre parêntese, quatro, fecha parêntese, menos um.", "Primeiro multiplica: três vezes quatro dá doze. Fica doze menos um.", "Depois subtrai: doze menos um dá onze. Circule a resposta.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}], "3": [{"tipo": "caderno", "q": 5, "enun": "Na tabela de <b>y = 3x + 2</b>, quanto vale y para <b>x = 2</b>? <small>(Na questão, faça uma conta assim para cada x da tabela.)</small>", "linhas": ["y = 3x + 2", "x = <span class=\"azu\">2</span>", "y = 3 · (<span class=\"azu\">2</span>) + 2", "y = 6 + 2", "y = 8"], "falas": ["Exemplo da questão 5. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 5.", "Escreva a fórmula: ípsilon igual a três xis mais dois.", "Escolha um xis da tabela: o dois.", "Troque o xis pelo dois, entre parênteses: três vezes, abre parêntese, dois, fecha parêntese, mais dois.", "Primeiro multiplica: três vezes dois dá seis. Fica seis mais dois.", "Depois soma: oito. Na sua questão, faça uma conta dessas para cada xis da tabela, uma embaixo da outra.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}, {"tipo": "lousa", "q": 6, "enun": "Qual é a fórmula da tabela: x = 0, 1, 2, 3 e y = 2, 4, 6, 8?", "linhas": [["x:  0   1   2   3", ""], ["y:  2   4   6   8", ""], ["começa em 2 → + 2", "ama"], ["sobe 2 por passo → 2x", "azu"], ["y = 2x + 2", "ros grande"]], "falas": ["Exemplo da questão seis. Esta é só para pensar, não precisa de foto. Olhe a tabela: o xis vai de zero a três.", "E o ípsilon vale dois, quatro, seis e oito.", "Quando o xis é zero, o ípsilon é dois. Esse é o número que fica sozinho: mais dois.", "A cada passo, o ípsilon sobe dois. Esse é o número que multiplica o xis: dois xis.", "Então a fórmula é ípsilon igual a dois xis mais dois."]}], "4": [{"tipo": "caderno", "q": 7, "enun": "Na lancha do seu Jorge (<b>y = 2x + 9</b>), quanto custa uma viagem de <b>2 km</b>?", "linhas": ["y = 2x + 9", "x = <span class=\"azu\">2</span>", "y = 2 · (<span class=\"azu\">2</span>) + 9", "y = 4 + 9", "y = 13", "R$ 13,00"], "falas": ["Exemplo da questão 7. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 7.", "Escreva a fórmula da lancha do seu Jorge: ípsilon igual a dois xis mais nove.", "Anote o valor do xis: dois quilômetros.", "Troque o xis pelo dois, entre parênteses: dois vezes, abre parêntese, dois, fecha parêntese, mais nove.", "Primeiro multiplica: dois vezes dois dá quatro. Fica quatro mais nove.", "Depois soma: treze.", "Escreva a resposta e circule: treze reais.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}, {"tipo": "caderno", "q": 8, "enun": "Para <b>1 km</b>, quem cobra mais barato: o seu Valdir (<b>y = 3x + 5</b>) ou o seu Jorge (<b>y = 2x + 9</b>)?", "linhas": ["Valdir: 3·(1) + 5 = 8", "Jorge: 2·(1) + 9 = 11", "8 é menor que 11", "Valdir"], "falas": ["Exemplo da questão 8. Esta conta vai na foto do caderno. Comece escrevendo o número da questão: Q 8.", "Calcule o preço do seu Valdir: três vezes, abre parêntese, um, fecha parêntese, mais cinco, dá oito reais.", "Calcule o preço do seu Jorge: dois vezes, abre parêntese, um, fecha parêntese, mais nove, dá onze reais.", "Compare: oito é menor que onze.", "Então, com um quilômetro, o seu Valdir é mais barato. Circule a resposta.", "Pronto! É assim que a sua foto deve ficar: o número da questão, a fórmula, a conta com parêntese e a resposta circulada. Na hora da foto, pegue a folha inteira, de perto, com luz e sem sombra."]}]}};
+const TOTAL_MIS=5;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S={nome:'',turma:'',itens:{},max:0,atual:0,fim:null};
+try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const item=id=>S.itens[id]||(S.itens[id]={t:0,ok:false,rev:false});
+const feito=id=>{const it=S.itens[id];return !!(it&&(it.ok||it.rev))};
+function fb(id,kind,html){const el=$('#fb-'+id); el.className='fb '+kind; el.innerHTML=html;}
+/* Registra uma tentativa. Retorna true quando a pergunta terminou. */
+function checar(id,ok,{dica,resposta,depois}){
+  if(feito(id)){fb(id,S.itens[id].ok?'ok':'rev',S.itens[id].ok?'✔ Você já acertou esta.':'💡 Você já viu a resposta desta.');return true;}
+  const it=item(id); it.t++;
+  if(ok){it.ok=true;save();fb(id,'ok',it.t===1?'✔ Acertou de primeira!':'✔ Acertou!');depois&&depois(true);atualizarMissao();return true;}
+  if(it.t>=3){it.rev=true;save();fb(id,'rev','💡 Resposta: '+resposta);depois&&depois(false);atualizarMissao();return true;}
+  save();fb(id,'erro','✘ Ainda não. '+dica+` <small>(tentativa ${it.t} de 3)</small>`);return false;
+}
+function missaoCompleta(n){return (MISSOES[n]||[]).every(feito)}
+function atualizarMissao(){
+  const n=S.atual, sec=$(`section[data-n="${n}"]`);
+  const nx=sec&&sec.querySelector('.next');
+  if(nx) nx.classList.toggle('on',missaoCompleta(n));
+  desenharPassos();
+}
+/* ===== Narração (áudios gravados em audio/m0.mp3 … m6.mp3) ===== */
+let NARR=true; try{NARR=localStorage.getItem('narracao')!=='0'}catch(e){}
+const voz=new Audio(); voz.preload='none';
+function falar(n,forcar){
+  voz.pause(); if(!NARR&&!forcar) return;
+  voz.src='audio/m'+n+'.mp3'; voz.currentTime=0; voz.play().catch(()=>{});
+}
+(function(){
+  const t=document.createElement('button'); t.className='btn ghost narr'; t.type='button';
+  const pinta=()=>{t.innerHTML=NARR?'🔊 Narração ligada':'🔇 Narração desligada';t.setAttribute('aria-pressed',NARR)};
+  t.onclick=()=>{NARR=!NARR;try{localStorage.setItem('narracao',NARR?'1':'0')}catch(e){};pinta();NARR?falar(S.atual):voz.pause()};
+  pinta(); $('header.top').appendChild(t);
+  $$('section.mis').forEach(sec=>{const n=+sec.dataset.n,h=sec.querySelector('h2');
+    const b=document.createElement('button');b.className='btn ghost ouvir';b.type='button';b.innerHTML='🔊 Ouvir explicação';
+    b.onclick=()=>falar(n,true); h.insertAdjacentElement('afterend',b);});
+})();
+function ir(n){
+  if(n!==S.atual||!voz.src) falar(n);
+  S.atual=n; if(n>S.max) S.max=n; save();
+  $$('section.mis').forEach(s=>s.classList.toggle('on',+s.dataset.n===n));
+  if(n===TOTAL_MIS) montarResumo();
+  atualizarMissao(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function desenharPassos(){
+  const box=$('#steps'); box.innerHTML='';
+  for(let n=1;n<=TOTAL_MIS;n++){
+    const b=document.createElement('button');
+    b.textContent=n===TOTAL_MIS?'Fim':n;
+    b.setAttribute('aria-label',n===TOTAL_MIS?'Resultado':'Missão '+n);
+    if(n===S.atual) b.classList.add('atual'); else if(n<TOTAL_MIS&&missaoCompleta(n)) b.classList.add('feito');
+    b.disabled=n>S.max||S.atual===0;
+    b.onclick=()=>ir(n); box.appendChild(b);
+  }
+}
+$$('[data-prox]').forEach(b=>b.onclick=()=>ir(S.atual+1));
+function num(v){v=String(v).trim().replace(/\s/g,'').replace(',','.');return v===''||isNaN(+v)?null:+v}
+function opcoes(sel,cb){$$(sel+' button').forEach(b=>b.onclick=()=>{$$(sel+' button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');cb(+b.dataset.v,b)})}
+function tween(ms,f,done){const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/ms);f(1-Math.pow(1-p,3));p<1?requestAnimationFrame(st):done&&done()};requestAnimationFrame(st)}
+
+/* ===== Gráfico em canvas ===== */
+function Graph(cv,o){
+  const g=Object.assign({pad:30,lx:1,ly:1,onDraw:null},o), ctx=cv.getContext('2d'); g.ctx=ctx;
+  g.X=x=>g.pad+(x-g.x0)/(g.x1-g.x0)*(g.w-2*g.pad);
+  g.Y=y=>g.h-g.pad-(y-g.y0)/(g.y1-g.y0)*(g.h-2*g.pad);
+  g.ix=p=>g.x0+(p-g.pad)/(g.w-2*g.pad)*(g.x1-g.x0);
+  g.iy=p=>g.y0+(g.h-g.pad-p)/(g.h-2*g.pad)*(g.y1-g.y0);
+  g.draw=()=>{
+    if(!g.w) return; ctx.clearRect(0,0,g.w,g.h);
+    ctx.lineWidth=1;
+    for(let x=Math.ceil(g.x0);x<=g.x1;x++){ctx.strokeStyle=x%g.lx===0?'#C3D4E8':'#E8EEF6';ctx.beginPath();ctx.moveTo(g.X(x),g.Y(g.y0));ctx.lineTo(g.X(x),g.Y(g.y1));ctx.stroke();}
+    for(let y=Math.ceil(g.y0);y<=g.y1;y++){ctx.strokeStyle=y%g.ly===0?'#C3D4E8':'#E8EEF6';ctx.beginPath();ctx.moveTo(g.X(g.x0),g.Y(y));ctx.lineTo(g.X(g.x1),g.Y(y));ctx.stroke();}
+    ctx.strokeStyle='#15223D';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(g.X(g.x0),g.Y(0));ctx.lineTo(g.X(g.x1),g.Y(0));ctx.moveTo(g.X(0),g.Y(g.y0));ctx.lineTo(g.X(0),g.Y(g.y1));ctx.stroke();
+    ctx.fillStyle='#53627C';ctx.font='700 13px Nunito, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+    for(let x=Math.ceil(g.x0);x<=g.x1;x++) if(x!==0&&x%g.lx===0) ctx.fillText(x,g.X(x),g.Y(0)+5);
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let y=Math.ceil(g.y0);y<=g.y1;y++) if(y!==0&&y%g.ly===0) ctx.fillText(y,g.X(0)-6,g.Y(y));
+    ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText('0',g.X(0)-5,g.Y(0)+4);
+    ctx.font='800 15px Nunito, sans-serif';ctx.fillStyle='#15223D';
+    ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('x',g.X(g.x1)-4,g.Y(0)-4);
+    ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('y',g.X(0)+6,g.Y(g.y1)+2);
+    g.onDraw&&g.onDraw(g,ctx);
+  };
+  g.resize=()=>{const r=cv.getBoundingClientRect(); if(!r.width) return; const d=window.devicePixelRatio||1; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); ctx.setTransform(d,0,0,d,0,0); g.w=r.width; g.h=r.height; g.draw();};
+  new ResizeObserver(g.resize).observe(cv);
+  g.fn=(f,col,lw=4,dash,xa=g.x0,xb=g.x1)=>{ctx.save();ctx.beginPath();ctx.rect(0,0,g.w,g.h);ctx.clip();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();for(let i=0;i<=240;i++){const x=xa+(xb-xa)*i/240;const px=g.X(x),py=g.Y(f(x));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();ctx.restore();};
+  g.dot=(x,y,col,r=8)=>{ctx.beginPath();ctx.arc(g.X(x),g.Y(y),r,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();};
+  g.label=(t,x,y,col,dx=10,dy=-10)=>{ctx.font='800 14px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.textBaseline='bottom';const px=g.X(x)+dx,py=g.Y(y)+dy;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(t,px,py);ctx.fillStyle=col;ctx.fillText(t,px,py);};
+  g.tap=cb=>cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();if(g.w!==r.width) g.resize();cb(g.ix(e.clientX-r.left),g.iy(e.clientY-r.top))});
+  return g;
+}
+
+/* ===== Servidor de entregas (Supabase · função funcoes-9ano) ===== */
+const API='https://jzepdmolnoobgbgdavyf.supabase.co/functions/v1/funcoes-9ano',API_KEY='sb_publishable_wjcJ0tnDxK9ucEu3B3vchQ_CtMn6R8M';
+async function api(rota,corpo){
+  const r=await fetch(API+'/'+rota,{method:corpo?'POST':'GET',headers:{apikey:API_KEY,...(corpo?{'Content-Type':'application/json'}:{}),...(S.token?{'x-session':S.token}:{})},body:corpo?JSON.stringify(corpo):undefined,signal:AbortSignal.timeout(20000)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Não foi possível conectar. Tente novamente.');return d;
+}
+const quando=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Manaus',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+function mostrarPrazo(p){if(p) $('#prazo-ini').textContent='Prazo: até '+quando(p).replace(',',' às')+' (horário de Manaus).'}
+
+/* ===== 0. Identificação: turma + nome da lista oficial ===== */
+let pedidoNomes=0;
+async function carregarNomes(){
+  const id=++pedidoNomes,t=$('#turma').value,sel=$('#aluno');
+  sel.disabled=true;sel.replaceChildren(new Option(t?'Carregando nomes…':'Escolha a turma primeiro',''));$('#recarregar').hidden=true;$('#fb-ini').className='fb';
+  if(!t) return;
+  try{const d=await api('alunos?atividade='+ATIV_ID+'&turma='+encodeURIComponent(t));if(id!==pedidoNomes)return;
+    sel.replaceChildren(new Option('Escolha seu nome',''),...d.alunos.map(a=>new Option(a.nome,a.id)));sel.disabled=false;mostrarPrazo(d.prazo);}
+  catch(e){if(id!==pedidoNomes)return;fb('ini','erro',e.message);$('#recarregar').hidden=false;}
+}
+$('#turma').onchange=carregarNomes;$('#recarregar').onclick=carregarNomes;
+$('#comecar').onclick=async()=>{
+  const turma=$('#turma').value,aluno=$('#aluno').value,b=$('#comecar');
+  if(!turma){fb('ini','erro','Escolha a sua turma.');return}
+  if(!aluno){fb('ini','erro','Escolha o seu nome na lista.');return}
+  b.disabled=true;fb('ini','rev','Conferindo seu acesso…');
+  try{
+    const d=await api('entrar',{atividade:ATIV_ID,turma,aluno_id:aluno});
+    if(S.aluno_id&&S.aluno_id!==d.aluno.id){S.itens={};S.max=0;S.atual=0;S.fim=null;S.entrega=null;S.envio=null;}
+    S.token=d.token;S.aluno_id=d.aluno.id;S.nome=d.aluno.nome;S.turma=d.aluno.turma;S.prazo=d.prazo;
+    if(d.entrega&&!S.entrega) S.entrega=d.entrega;
+    save();mostrarAluno();ir(Math.max(1,S.atual||1));
+  }catch(e){fb('ini','erro',e.message)}finally{b.disabled=false}
+};
+function mostrarAluno(){
+  let el=$('#quem');if(!el){el=document.createElement('p');el.id='quem';el.className='muted';$('header.top').insertBefore(el,$('#steps'));}
+  el.innerHTML=S.token?`Aluno: <b>${S.nome.replace(/</g,'&lt;')}</b> · ${S.turma.replace('º ','º ano ')}`:'';
+}
+/* ===== Prazo encerrado: só entra quem recebeu o link pessoal do professor (?l=código) ===== */
+const LIB=(new URLSearchParams(location.search).get('l')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const FIM_PRAZO=Date.parse('2026-12-05T23:59:59-04:00');
+if(LIB){
+  if(S.liberacao!==LIB){S.token=null;S.liberacao=LIB;save();}
+  $('#turma').closest('label').style.display='none';$('#aluno').closest('label').style.display='none';
+  $('#prazo-ini').innerHTML='🔓 <b>Atividade liberada pelo professor só para você.</b> Toque em Começar.';
+  $('#comecar').onclick=async()=>{
+    const b=$('#comecar');b.disabled=true;fb('ini','rev','Conferindo seu link…');
+    try{
+      const d=await api('entrar',{atividade:ATIV_ID,liberacao:LIB});
+      if(S.aluno_id&&S.aluno_id!==d.aluno.id){S.itens={};S.max=0;S.atual=0;S.fim=null;S.entrega=null;S.envio=null;}
+      S.token=d.token;S.aluno_id=d.aluno.id;S.nome=d.aluno.nome;S.turma=d.aluno.turma;S.prazo=d.prazo;S.liberacao=LIB;
+      if(d.entrega&&!S.entrega) S.entrega=d.entrega;
+      save();mostrarAluno();ir(Math.max(1,S.atual||1));
+    }catch(e){fb('ini','erro',e.message)}finally{b.disabled=false}
+  };
+}else if(Date.now()>FIM_PRAZO){
+  NARR=false;
+  const st=document.createElement('style');
+  st.textContent='.trava{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}.trava .card{max-width:520px;text-align:center;padding:32px 22px}.trava .ico{font-size:64px;line-height:1}.trava h1{font-size:30px;margin:12px 0 8px}.trava p{font-size:20px;line-height:1.45;margin:10px 0}.trava .aviso{background:#FDE8E6;color:#B3261E;border-radius:14px;padding:14px;font-weight:800}';
+  document.head.append(st);
+  [...document.body.children].forEach(e=>{if(e.tagName!=='SCRIPT')e.hidden=true});
+  const box=document.createElement('main');box.className='trava';
+  box.innerHTML='<div class="card"><div class="ico">🔒</div><h1>Atividade encerrada</h1>'+
+    '<p>O prazo terminou em <b>05/12 às 23h59</b>.</p>'+
+    '<p class="aviso">Para fazer a atividade agora, entre em contato com o professor Natanael.</p>'+
+    '</div>';
+  document.body.append(box);
+}
+/* Entrega: envia todas as respostas; pode reenviar (vale a última). */
+async function entregar(){
+  const b=$('#entregar');if(!S.token){$('#env-status').textContent='Entre com sua turma e nome para entregar.';ir(0);return}
+  if(!S.envio){S.envio=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));save();}
+  b.disabled=true;$('#env-status').textContent='Enviando sua atividade…';
+  try{
+    const r=await api('entregar',{envio:S.envio,itens:S.itens});
+    S.entrega={protocolo:r.protocolo,enviada_em:r.enviada_em};S.envioFeito=S.envio;save();pintarEntrega();
+  }catch(e){
+    $('#env-status').innerHTML='✘ '+e.message;b.disabled=false;
+    if(/Sessão|Entre com turma/.test(e.message)){S.token=null;save();$('#env-status').innerHTML+=' <a href="#" id="relogar">Entrar de novo</a>';$('#relogar').onclick=ev=>{ev.preventDefault();ir(0)};}
+  }
+}
+function pintarEntrega(){
+  const ok=S.entrega&&S.envioFeito&&S.envioFeito===S.envio;
+  $('#entrega').classList.toggle('feita',!!ok);
+  $('#entregar').disabled=!!ok;$('#entregar').textContent=ok?'✔ Atividade entregue':'Entregar atividade';
+  $('#env-status').innerHTML=ok?`✔ Entrega registrada em <b>${quando(S.entrega.enviada_em)}</b> (Manaus).<br><small>Protocolo: ${S.entrega.protocolo}</small>`
+    :S.entrega?`Você já entregou antes (${quando(S.entrega.enviada_em)}). Toque em Entregar para enviar esta nova tentativa.`:'Falta entregar para registrar sua participação.';
+}
+
+
+/* ===== Recuperação: exemplos animados no caderno/lousa e fotos do caderno ===== */
+S.fotos=S.fotos||{}; S.exVisto=S.exVisto||{}; S.exSeen=S.exSeen||{};
+const ESC=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function falarArq(nome){voz.pause(); if(!NARR) return; voz.src='audio/'+nome+'.mp3'; voz.currentTime=0; voz.play().catch(()=>{});}
+const LAPIS=`<svg class="lapis" viewBox="0 0 46 46" aria-hidden="true"><g transform="rotate(-38 23 23)"><rect x="19" y="-6" width="9" height="30" rx="1.5" fill="#F5B82E"/><rect x="19" y="-6" width="3" height="30" fill="#E39E10"/><rect x="19" y="-10" width="9" height="5" rx="1.5" fill="#E58A9A"/><rect x="19" y="-6" width="9" height="3" fill="#B9BCC4"/><path d="M19 24 L28 24 L23.5 36 Z" fill="#F1D3A6"/><path d="M21.6 31 L25.4 31 L23.5 36 Z" fill="#2B2F3A"/></g></svg>`;
+
+/* ---------- Exemplos animados (um bloco por missão) ---------- */
+const EXB={};
+function montarExemplos(n){
+  const lista=DADOS.exemplos[n], box=$('#ex-'+n);
+  const seen=S.exSeen[n]||(S.exSeen[n]=lista.map(()=>false));
+  box.innerHTML=`<h2>📘 Veja como fazer</h2><p>Antes das questões, veja os exemplos. <b>Toque na folha</b> ou em <b>Próximo</b> para ver cada passo.</p>
+   <div class="abas">${lista.map((e,i)=>`<button type="button" data-i="${i}">${e.tipo==='lousa'?'🧠':'📷'} Exemplo da Q${e.q}</button>`).join('')}</div>
+   ${lista.map((e,i)=>`<div class="exb" data-i="${i}" hidden>
+     ${e.tipo==='lousa'?'<span class="etq pensa">🧠 Só pensar · esta não precisa de foto</span>':'<span class="etq foto">📷 Conta no caderno · esta vai na foto</span>'}
+     <p class="enun">${e.enun}</p>
+     ${e.tipo==='lousa'
+       ?`<div class="lousa" role="button" aria-label="Toque para o próximo passo">${e.linhas.map(l=>`<span class="ln ${l[1]}" data-txt="${ESC(l[0])}"></span>`).join('')}<span class="toque">👆 toque</span></div>`
+       :`<div class="caderno" role="button" aria-label="Toque para o próximo passo"><div class="furos"><i></i><i></i><i></i></div><div class="linhas">
+          <span class="ln"><span class="escrita q">Q${e.q})</span></span>${e.linhas.map((l,k)=>`<span class="ln"><span class="escrita${k===e.linhas.length-1?' resp':''}">${l}</span></span>`).join('')}
+        </div>${LAPIS}<div class="moldura"><i></i><i></i><i></i><i></i><span>📷 Enquadre assim</span></div><span class="toque">👆 toque</span></div>
+        <div class="check"><span>✅ É assim que a sua foto deve ficar:</span><ul><li>✔ o <b>número da questão</b> (Q${e.q})</li><li>✔ a <b>fórmula</b></li><li>✔ a <b>conta com parêntese</b>, uma linha por passo</li><li>✔ a <b>resposta circulada</b></li></ul><span class="dicas">📸 Na hora da foto: folha inteira, de perto, com luz e sem sombra.</span></div>`}
+   </div>`).join('')}
+   <div class="legenda" aria-live="polite"></div>
+   <div class="ctrl"><button class="btn ghost b-volta" type="button" aria-label="Passo anterior">◀</button><button class="btn b-prox" type="button">Começar ▶</button><button class="btn ghost b-rever" type="button" aria-label="Ver de novo">↻</button></div>
+   <div class="passo"></div>
+   <button class="btn go b-ir" type="button" disabled>Ir para as questões da missão →</button>
+   <p class="muted b-falta"></p>`;
+  const st={ex:0,passo:0,anim:null,timer:null};EXB[n]=st;
+  const q=s=>box.querySelector(s), qa=s=>[...box.querySelectorAll(s)];
+  const total=()=>lista[st.ex].falas.length;
+  const bloco=()=>box.querySelector(`.exb[data-i="${st.ex}"]`);
+  function lousa(p,animar){
+    clearInterval(st.timer); const L=[...bloco().querySelectorAll('.ln')];
+    L.forEach((el,i)=>{ if(i<p-1||(i===p-1&&!animar)) el.textContent=el.dataset.txt; else if(i>=p) el.textContent=''; });
+    if(animar&&p>0){ const el=L[p-1],t=el.dataset.txt; let k=0; el.textContent='';
+      st.timer=setInterval(()=>{ el.textContent=t.slice(0,++k); if(k>=t.length) clearInterval(st.timer); },45); }
+  }
+  function circular(c,animar){
+    c.querySelectorAll('.circ').forEach(e=>e.remove()); const r=c.querySelector('.resp');
+    const a=r.getBoundingClientRect(), b=c.getBoundingClientRect(), w=a.width+30, h=a.height+10;
+    const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','circ');
+    s.setAttribute('width',w); s.setAttribute('height',h); s.style.left=(a.left-b.left-15)+'px'; s.style.top=(a.top-b.top-5)+'px';
+    s.innerHTML=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2-4}" ry="${h/2-4}" transform="rotate(-3 ${w/2} ${h/2})"/>`;
+    c.appendChild(s); const e=s.querySelector('ellipse'), L=e.getTotalLength();
+    e.style.strokeDasharray=L; e.style.strokeDashoffset=animar?L:0;
+    if(animar){ e.getBoundingClientRect(); e.style.transition='stroke-dashoffset .7s ease-in-out'; e.style.strokeDashoffset=0; }
+  }
+  function escrever(c,linha,pronto){
+    const partes=[...linha.querySelectorAll('.escrita')], lapis=c.querySelector('.lapis'); let i=0;
+    const prox=()=>{
+      if(i>=partes.length){ lapis.classList.remove('on'); pronto&&pronto(); return; }
+      const el=partes[i++], dur=Math.max(450,el.textContent.length*65), t0=performance.now();
+      el.classList.remove('ok'); lapis.classList.add('on');
+      const f=t=>{ const p=Math.min(1,(t-t0)/dur), a=el.getBoundingClientRect(), b=c.getBoundingClientRect();
+        el.style.clipPath=`inset(-10px ${(1-p)*100}% -10px 0)`;
+        lapis.style.left=(a.left-b.left+a.width*p-4)+'px'; lapis.style.top=(a.top-b.top+a.height*0.72-42)+'px';
+        if(p<1) st.anim=requestAnimationFrame(f); else { el.classList.add('ok'); el.style.clipPath=''; prox(); } };
+      st.anim=requestAnimationFrame(f);
+    };
+    prox();
+  }
+  function caderno(p,animar){
+    cancelAnimationFrame(st.anim); const B=bloco(), c=B.querySelector('.caderno'), L=[...c.querySelectorAll('.ln')];
+    c.querySelector('.lapis').classList.remove('on');
+    const final=p>L.length, nl=Math.min(p,L.length);
+    L.forEach((ln,i)=>ln.querySelectorAll('.escrita').forEach(e=>{e.style.clipPath='';e.classList.toggle('ok',i<nl&&(final||!(animar&&i===nl-1)))}));
+    c.querySelectorAll('.circ').forEach(e=>e.remove());
+    c.querySelector('.moldura').classList.toggle('on',final); B.querySelector('.check').classList.toggle('on',final);
+    if(final){ circular(c,false); return; }
+    if(animar&&nl>0) escrever(c,L[nl-1],()=>{ if(nl===L.length) circular(c,true); });
+    else if(nl===L.length) circular(c,false);
+  }
+  function audio(){ return st.passo?(lista[st.ex].falas[st.passo-1]===DADOS.final?'final':`e${n}${'ab'[st.ex]}${st.passo}`):''; }
+  function mostrar(animar){
+    const e=lista[st.ex];
+    if(e.tipo==='lousa') lousa(st.passo,animar); else caderno(st.passo,animar);
+    q('.legenda').textContent=st.passo===0?'Toque na folha para começar.':e.falas[st.passo-1];
+    q('.passo').textContent=`Passo ${st.passo} de ${total()}`;
+    q('.b-volta').disabled=st.passo===0;
+    q('.b-prox').disabled=st.passo>=total();
+    q('.b-prox').textContent=st.passo>=total()?'✔ Exemplo completo':(st.passo===0?'Começar ▶':'Próximo passo ▶');
+    bloco().querySelector('.toque').style.display=st.passo>=total()?'none':'';
+    if(st.passo>=total()&&!seen[st.ex]){ seen[st.ex]=true; save(); }
+    qa('.abas button').forEach((b,i)=>{b.classList.toggle('on',i===st.ex);b.classList.toggle('visto',!!seen[i])});
+    const tudo=seen.every(Boolean)||S.exVisto[n];
+    q('.b-ir').disabled=!tudo;
+    q('.b-falta').textContent=tudo?'':'Veja '+(lista.length>1?'os exemplos':'o exemplo')+' até o fim para liberar as questões.';
+    if(animar) falarArq(audio());
+  }
+  function abrir(i){ st.ex=i; st.passo=0; qa('.exb').forEach(b=>b.hidden=+b.dataset.i!==i); mostrar(false); }
+  const avancar=()=>{ if(st.passo<total()){ st.passo++; mostrar(true); } };
+  q('.b-prox').onclick=avancar;
+  qa('.lousa,.caderno').forEach(el=>el.onclick=avancar);
+  q('.b-volta').onclick=()=>{ if(st.passo>0){ st.passo--; mostrar(false); falarArq(audio()); } };
+  q('.b-rever').onclick=()=>{ st.passo=0; mostrar(false); voz.pause(); };
+  qa('.abas button').forEach(b=>b.onclick=()=>{ voz.pause(); abrir(+b.dataset.i); });
+  q('.b-ir').onclick=()=>{ S.exVisto[n]=true; save(); voz.pause(); fase(n,'q'); };
+  st.abrir=abrir;
+  abrir(Math.max(0,seen.indexOf(false)));
+}
+function fase(n,qual){
+  const sec=$(`section[data-n="${n}"]`); if(!sec) return;
+  sec.querySelector('.fase-ex').hidden=qual!=='ex'; sec.querySelector('.fase-q').hidden=qual!=='q';
+  if(qual==='ex'&&EXB[n]) EXB[n].abrir(EXB[n].ex);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- Foto do caderno ---------- */
+const modal=document.createElement('div'); modal.className='modal'; modal.hidden=true;
+modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="m-tit"><h3 id="m-tit">Dá para ler suas contas?</h3><img id="m-img" alt="Sua foto do caderno">
+ <ul><li>✔ dá para ler o número da questão e a fórmula?</li><li>✔ dá para ler a conta com parêntese?</li><li>✔ a resposta está circulada?</li><li>✔ a folha está inteira, sem sombra e sem tremer?</li></ul>
+ <div class="row"><button class="btn go" id="m-usar" type="button">✔ Usar esta foto</button><button class="btn ghost" id="m-outra" type="button">🔄 Tirar outra</button></div>
+ <div class="fb" id="fb-modal"></div><button class="btn ghost" id="m-fechar" type="button" style="min-height:40px;font-size:.85em">Cancelar</button></div>`;
+document.body.appendChild(modal);
+let pend=null; /* {n, blob, thumb, input} */
+async function reduzir(file,max,q){
+  let bmp; try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }
+  catch(e){ bmp=await new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(Error('Não consegui abrir essa foto. Tente tirar outra.'));i.src=URL.createObjectURL(file);}); }
+  const w=bmp.width,h=bmp.height,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');
+  cv.width=Math.round(w*k);cv.height=Math.round(h*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bmp,0,0,cv.width,cv.height);
+  return {cv, blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',q))};
+}
+async function escolheu(n,input){
+  const f=input.files&&input.files[0]; input.value=''; if(!f) return;
+  const box=$('#foto-'+n); fbx(n,'rev','Preparando a foto…');
+  try{
+    const big=await reduzir(f,1600,.82), mini=await reduzir(f,360,.6);
+    if(!big.blob) throw Error('Não consegui preparar a foto. Tente de novo.');
+    pend={n,blob:big.blob,thumb:mini.cv.toDataURL('image/jpeg',.6),input};
+    $('#m-img').src=URL.createObjectURL(big.blob); $('#fb-modal').className='fb';
+    $('#m-usar').disabled=false; modal.hidden=false; fbx(n,'','');
+  }catch(e){ fbx(n,'erro','✘ '+e.message); }
+}
+function fbx(n,k,h){const el=$('#foto-'+n+' .f-st');if(!el)return;el.className='fb f-st '+k;el.innerHTML=h;}
+$('#m-outra').onclick=()=>{ modal.hidden=true; pend&&pend.input.click(); };
+$('#m-fechar').onclick=()=>{ modal.hidden=true; pend=null; };
+$('#m-usar').onclick=async()=>{
+  if(!pend) return; const {n,blob,thumb}=pend, b=$('#m-usar');
+  if(!S.token){ $('#fb-modal').className='fb erro'; $('#fb-modal').textContent='Entre com sua turma e nome antes de enviar a foto.'; return; }
+  b.disabled=true; $('#fb-modal').className='fb rev'; $('#fb-modal').textContent='Enviando a foto… não feche a página.';
+  try{
+    const r=await fetch(API+'/foto?missao='+n,{method:'POST',headers:{apikey:API_KEY,'Content-Type':'image/jpeg','x-session':S.token},body:blob,signal:AbortSignal.timeout(90000)});
+    const d=await r.json().catch(()=>({})); if(!r.ok) throw Error(d.error||'Não foi possível enviar. Tente novamente.');
+    S.fotos[n]={ok:true,thumb,em:d.enviada_em}; save(); modal.hidden=true; pend=null;
+    pintarFoto(n); fbx(n,'ok','✔ Foto enviada para o professor.'); atualizarMissao();
+  }catch(e){
+    $('#fb-modal').className='fb erro'; $('#fb-modal').textContent='✘ '+(e.name==='TimeoutError'?'A internet está lenta. Tente de novo.':e.message); b.disabled=false;
+    if(/Sessão|Entre com turma/.test(e.message)){S.token=null;save();}
+  }
+};
+function montarFoto(n){
+  const box=$('#foto-'+n); if(!box) return;
+  box.className='fotobox'; box.innerHTML=`<h3>📷 Foto do caderno · Missão ${n}</h3>
+   <p>Escreva no caderno as contas de <b>${FOTO_MIS[n]}</b>, do jeito do exemplo. Depois tire <b>uma foto</b> da folha.</p>
+   <div class="thumb"></div>
+   <div class="row acoes"><button class="btn b-cam" type="button">📷 Tirar foto</button><button class="btn ghost b-gal" type="button">🖼️ Escolher da galeria</button></div>
+   <input type="file" accept="image/*" capture="environment" class="i-cam" hidden><input type="file" accept="image/*" class="i-gal" hidden>
+   <div class="fb f-st"></div>`;
+  const ic=box.querySelector('.i-cam'), ig=box.querySelector('.i-gal');
+  box.querySelector('.b-cam').onclick=()=>ic.click(); box.querySelector('.b-gal').onclick=()=>ig.click();
+  ic.onchange=()=>escolheu(n,ic); ig.onchange=()=>escolheu(n,ig);
+  pintarFoto(n);
+}
+function entregue(){ return !!S.entrega; }
+function pintarFoto(n){
+  const box=$('#foto-'+n); if(!box) return; const f=S.fotos[n]; box.classList.toggle('ok',!!(f&&f.ok));
+  box.querySelector('.thumb').innerHTML=f&&f.ok?(f.thumb?`<img src="${f.thumb}" alt="Foto enviada da missão ${n}">`:'')+'<p>✔ Foto enviada.</p>':'';
+  box.querySelector('.b-cam').textContent=f&&f.ok?'📷 Trocar a foto':'📷 Tirar foto';
+  box.querySelector('.acoes').hidden=entregue();
+}
+async function sincronizarFotos(lista){
+  if(!lista){ if(!S.token) return; try{ lista=(await api('fotos')).fotos; }catch(e){ return; } }
+  Object.keys(FOTO_MIS).forEach(k=>{ const m=+k; if(lista.includes(m)) S.fotos[m]=Object.assign(S.fotos[m]||{},{ok:true}); else delete S.fotos[m]; pintarFoto(m); });
+  save(); atualizarMissao();
+}
+const _api=api; api=async function(rota,corpo){ const d=await _api(rota,corpo); if(rota==='entrar'){ if(S.aluno_id&&S.aluno_id!==d.aluno.id){S.fotos={};S.exVisto={};S.exSeen={};} if(d.fotos) setTimeout(()=>sincronizarFotos(d.fotos),0); } return d; };
+const _mc=missaoCompleta; missaoCompleta=n=>_mc(n)&&(!FOTO_MIS[n]||!!(S.fotos[n]&&S.fotos[n].ok));
+const _ir=ir; ir=function(n){ _ir(n); if(FOTO_MIS[n]){ const sec=$(`section[data-n="${n}"]`); if(!EXB[n]) montarExemplos(n); fase(n,S.exVisto[n]?'q':'ex'); } };
+$$('[data-prox]').forEach(b=>b.onclick=()=>ir(S.atual+1));
+function pontos(){
+  let auto=0,max=0; Object.keys(ITENS).forEach(id=>{const v=FORMULA.includes(id)?1:.5;max+=v;const it=S.itens[id];if(it&&it.ok)auto+=v;});
+  return {auto,max};
+}
+
+
+const M=n=>String(n).replace('-','−'), P=n=>'('+M(n)+')';
+function tabela(sel,xs,conta,rotulo){
+  const tb=$(sel+' tbody');
+  xs.forEach(x=>tb.insertAdjacentHTML('beforeend',`<tr><td>${M(x)}</td><td style="font-size:.85em">${conta(x)}</td><td><input class="num" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-x="${x}" aria-label="${rotulo} ${M(x)}"></td></tr>`));
+}
+function conferirTabela(id,sel,f,opt){
+  if(feito(id)) return checar(id,true,{});
+  let todos=true,vazio=false;
+  $$(sel+' input').forEach(i=>{const v=num(i.value.replace('−','-')),ok=v===f(+i.dataset.x);if(v===null)vazio=true;i.classList.toggle('certo',ok);i.classList.toggle('errado',!ok&&v!==null);if(!ok)todos=false});
+  if(vazio&&!todos){fb(id,'erro','Preencha todas as linhas antes de conferir.');return}
+  const dep=opt.depois;
+  checar(id,todos,Object.assign({},opt,{depois:ok=>{preencher(sel,f);dep&&dep(ok)}}));
+}
+function preencher(sel,f){$$(sel+' input').forEach(i=>{i.value=M(f(+i.dataset.x));i.classList.add('certo');i.classList.remove('errado')})}
+function campo(id,inp,certo,opt){ $('#c'+id.slice(1)).onclick=()=>{const v=num($(inp).value);if(v===null){fb(id,'erro','Digite um número.');return} checar(id,v===certo,opt)}; }
+
+/* ===== Missão 1 ===== */
+opcoes('#op1',v=>checar('q1',v===1,{dica:'O embarque é fixo e fica sozinho. O que muda a cada km multiplica o x.',resposta:'y = 3x + 5 (R$ 3 por km multiplica o x, e os R$ 5 do embarque ficam sozinhos).'}));
+campo('q2','#i2',23,{dica:'Troque o x por 6: 3·(6) + 5. Primeiro multiplica, depois soma.',resposta:'R$ 23,00, porque 3·(6) + 5 = 18 + 5 = 23.'});
+/* ===== Missão 2 ===== */
+campo('q3','#i3',9,{dica:'Tire os R$ 5 do embarque e divida o que sobrou por 3.',resposta:'9 km, porque 32 − 5 = 27 e 27 ÷ 3 = 9.'});
+campo('q4','#i4',18,{dica:'Troque o x por 5: 4·(5) − 2. Primeiro multiplica, depois subtrai.',resposta:'18, porque 4·(5) − 2 = 20 − 2 = 18.'});
+/* ===== Missão 3 ===== */
+const f5=x=>2*x+1, X5=[0,1,2,3,4];
+tabela('#tab5',X5,x=>`2·${P(x)} + 1`,'y para x igual a');
+const g5=Graph($('#cv5'),{x0:-0.7,x1:4.7,y0:-0.8,y1:10.4,onDraw:g=>{g.fn(f5,'#2360D8',4,null,-0.3,4.5);X5.forEach(x=>g.dot(x,f5(x),'#E03A2B'))}});
+$('#c5').onclick=()=>conferirTabela('q5','#tab5',f5,{dica:'Troque cada x na fórmula: 2·(x) + 1. As caixas vermelhas estão erradas.',resposta:'1, 3, 5, 7 e 9. Ex.: 2·(3) + 1 = 6 + 1 = 7.',depois:()=>{$('#ver5').style.display='block';g5.resize()}});
+opcoes('#op6',v=>checar('q6',v===1,{dica:'Veja quanto vale o y quando x = 0 e quanto o y sobe a cada passo.',resposta:'y = 3x + 1: começa em 1 (quando x = 0) e sobe 3 a cada passo.'}));
+/* ===== Missão 4 ===== */
+const fV=x=>3*x+5, fJ=x=>2*x+9;
+const g8=Graph($('#cv8'),{x0:-0.7,x1:10.7,y0:-2,y1:37,ly:5,onDraw:g=>{g.fn(fV,'#E03A2B',4,null,0,10.5);g.fn(fJ,'#2360D8',4,null,0,10.5);g.dot(4,17,'#15223D',7);g.label('(4, 17)',4,17,'#15223D',-70,-8)}});
+function ver8(){ if(feito('q7')&&feito('q8')){$('#ver8').style.display='flex';g8.resize();} }
+campo('q7','#i7',17,{dica:'Use a fórmula do seu Jorge: 2·(4) + 9. Primeiro multiplica, depois soma.',resposta:'R$ 17,00, porque 2·(4) + 9 = 8 + 9 = 17.',depois:ver8});
+opcoes('#op8',v=>checar('q8',v===1,{dica:'Calcule os dois preços com x = 10 e compare.',resposta:'Seu Jorge: 2·(10) + 9 = 29. O seu Valdir cobra 3·(10) + 5 = 35.',depois:ver8}));
+
+/* ===== Resultado ===== */
+function montarResumo(){
+  if(!S.fim){S.fim=new Date().toISOString();save();}
+  const ids=Object.keys(ITENS);let ac=0,prim=0;
+  $('#r-tab').innerHTML=ids.map(id=>{const it=S.itens[id]||{};if(it.ok)ac++;if(it.ok&&it.t===1)prim++;
+    const s=it.ok?(it.t===1?'✔ de primeira':`✔ na ${it.t}ª tentativa`):it.rev?'💡 viu a resposta':'— não respondeu';
+    return `<tr><td>${ITENS[id]}</td><td>${s}</td></tr>`}).join('');
+  $('#r-nome').textContent=S.nome||'Sem nome';
+  const d=new Date(S.fim);
+  $('#r-info').textContent=`${S.turma} · ${TITULO_ATIV} · concluída em ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  $('#r-selo').textContent=`${ac} de ${ids.length} acertos`;
+  pintarEntrega();
+}
+$('#entregar').onclick=entregar;
+function zerar(manterAluno){
+  const keep=manterAluno?{nome:S.nome,turma:S.turma,aluno_id:S.aluno_id,token:S.token,entrega:S.entrega}:{};
+  S=Object.assign({nome:'',turma:'',itens:{},max:0,atual:0,fim:null},keep);save();location.reload();
+}
+$('#refazer').onclick=()=>{if(confirm('Refazer a atividade do começo? Sua entrega anterior continua registrada. Para valer a nova tentativa, entregue de novo no final.'))zerar(true)};
+$('#trocar').onclick=()=>{if(confirm('Trocar de aluno? As respostas salvas neste aparelho serão apagadas. As entregas já feitas continuam registradas.'))zerar(false)};
+
+Object.keys(ITENS).forEach(id=>{const it=S.itens[id];if(it&&(it.ok||it.rev)) fb(id,it.ok?'ok':'rev',it.ok?'✔ Você já acertou esta.':'💡 Você já viu a resposta desta.')});
+
+if(feito('q5')){preencher('#tab5',f5);$('#ver5').style.display='block';}
+ver8();
+/* ===== Recuperação: resultado com fotos, entrega única e início ===== */
+const _mr=montarResumo;
+montarResumo=function(){
+  _mr();
+  $('#r-info').textContent=`${S.turma} · ${TITULO_ATIV}`;
+  const {auto,max}=pontos();
+  $('#r-selo').innerHTML=`${String(auto).replace('.',',')} <small style="font-size:.45em;color:var(--muted)">de ${String(max).replace('.',',')} pontos automáticos</small>`;
+  $('#r-nota').innerHTML=`A parte do caderno vale até <b>${String(8-max).replace('.',',')} pontos</b>. O professor corrige pelas fotos. Nota máxima da recuperação: <b>8,0</b>.`;
+  $('#r-fotos').innerHTML=Object.keys(FOTO_MIS).map(k=>{const f=S.fotos[k];
+    return f&&f.ok?`<figure>${f.thumb?`<img src="${f.thumb}" alt="Foto da missão ${k}">`:'<div class="sem">✔ foto enviada<br>(em outro aparelho)</div>'}<figcaption>✔ Missão ${k} · ${FOTO_MIS[k]}</figcaption></figure>`
+      :`<figure class="falta"><div class="sem">✘ falta a foto</div><figcaption>Missão ${k} · ${FOTO_MIS[k]} <a href="#" data-ir="${k}">tirar foto</a></figcaption></figure>`}).join('');
+  $$('#r-fotos [data-ir]').forEach(a=>a.onclick=ev=>{ev.preventDefault();ir(+a.dataset.ir)});
+};
+const _entregar=entregar;
+$('#entregar').onclick=async()=>{
+  const falta=Object.keys(FOTO_MIS).find(k=>!(S.fotos[k]&&S.fotos[k].ok));
+  if(falta){ $('#env-status').innerHTML=`✘ Falta a foto do caderno da missão ${falta}. <a href="#" id="ir-falta">Ir para a missão ${falta}</a>`; $('#ir-falta').onclick=ev=>{ev.preventDefault();ir(+falta)}; return; }
+  if(!confirm('Entregar a recuperação agora? Ela só pode ser entregue uma vez. Confira se as fotos estão legíveis.')) return;
+  await _entregar(); Object.keys(FOTO_MIS).forEach(k=>pintarFoto(+k));
+};
+$('#entregar').textContent='Entregar recuperação';
+const _pe=pintarEntrega; pintarEntrega=function(){ _pe();
+  if(S.entrega){ $('#entrega').classList.add('feita'); $('#entregar').disabled=true; $('#entregar').textContent='✔ Recuperação entregue';
+    $('#env-status').innerHTML=`✔ Recuperação entregue em <b>${quando(S.entrega.enviada_em)}</b> (Manaus).<br><small>Protocolo: ${S.entrega.protocolo}</small>`; }
+  else $('#entregar').textContent='Entregar recuperação'; };
+$('#refazer').hidden=true;
+
+/* início */
+Object.keys(FOTO_MIS).forEach(k=>montarFoto(+k));
+mostrarAluno();
+if(S.turma){$('#turma').value=S.turma;carregarNomes().then(()=>{if(S.aluno_id)$('#aluno').value=S.aluno_id});}
+ir(S.token?(S.atual||1):0);
+if(S.token) sincronizarFotos();
+
+</script>
+</body>
+</html>
