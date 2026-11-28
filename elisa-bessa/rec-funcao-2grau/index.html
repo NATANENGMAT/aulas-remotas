@@ -659,6 +659,7 @@ function fase(n,qual){
   const sec=$(`section[data-n="${n}"]`); if(!sec) return;
   sec.querySelector('.fase-ex').hidden=qual!=='ex'; sec.querySelector('.fase-q').hidden=qual!=='q';
   if(qual==='ex'&&EXB[n]) EXB[n].abrir(EXB[n].ex);
+  if(qual==='q') falarArq('qm'+n);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -848,6 +849,14 @@ const _pe=pintarEntrega; pintarEntrega=function(){ _pe();
     $('#env-status').innerHTML=`✔ Recuperação entregue em <b>${quando(S.entrega.enviada_em)}</b> (Manaus).<br><small>Protocolo: ${S.entrega.protocolo}</small>`; }
   else $('#entregar').textContent='Entregar recuperação'; };
 $('#refazer').hidden=true;
+
+/* botão "Ouvir a questão" em cada questão */
+$$('section.mis .fase-q .tarefa h3 > span').forEach(sp=>{
+  if(!/^\d+$/.test(sp.textContent.trim())) return;
+  const b=document.createElement('button'); b.type='button'; b.className='btn ghost sm';
+  b.textContent='🔊 Ouvir a questão'; b.onclick=()=>{voz.pause(); falarArq('q'+sp.textContent.trim());};
+  sp.parentNode.after(b);
+});
 
 /* início */
 Object.keys(FOTO_MIS).forEach(k=>montarFoto(+k));
