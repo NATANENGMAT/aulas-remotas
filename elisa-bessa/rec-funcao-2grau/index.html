@@ -671,23 +671,30 @@ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true" aria-labelle
  <div class="fb" id="fb-modal"></div><button class="btn ghost" id="m-fechar" type="button" style="min-height:40px;font-size:.85em">Cancelar</button></div>`;
 document.body.appendChild(modal);
 let pend=null; /* {n, blob, thumb, input} */
-async function reduzir(file,max,q){
-  let bmp; try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }
-  catch(e){ bmp=await new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(Error('Não consegui abrir essa foto. Tente tirar outra.'));i.src=URL.createObjectURL(file);}); }
+/* Abre a foto UMA vez só (economiza memória no celular) e gera a versão grande e a miniatura a partir dela */
+function reduzirDe(bmp,max){
   const w=bmp.width,h=bmp.height,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');
   cv.width=Math.round(w*k);cv.height=Math.round(h*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bmp,0,0,cv.width,cv.height);
-  return {cv, blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',q))};
+  return cv;
 }
 async function escolheu(n,input){
   const f=input.files&&input.files[0]; input.value=''; if(!f) return;
-  const box=$('#foto-'+n); fbx(n,'rev','Preparando a foto…');
+  fbx(n,'rev','Preparando a foto…');
+  let bmp=null;
   try{
-    const big=await reduzir(f,1600,.82), mini=await reduzir(f,360,.6);
-    if(!big.blob) throw Error('Não consegui preparar a foto. Tente de novo.');
-    pend={n,blob:big.blob,thumb:mini.cv.toDataURL('image/jpeg',.6),input};
-    $('#m-img').src=URL.createObjectURL(big.blob); $('#fb-modal').className='fb';
+    try{ bmp=await createImageBitmap(f,{imageOrientation:'from-image'}); }
+    catch(e){ bmp=await new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(Error('Não consegui abrir essa foto. Tente tirar outra.'));i.src=URL.createObjectURL(f);}); }
+    const big=reduzirDe(bmp,1600), mini=reduzirDe(bmp,360);
+    if(bmp.close) bmp.close();
+    const blob=await new Promise(r=>big.toBlob(r,'image/jpeg',.82));
+    if(!blob) throw Error('Não consegui preparar a foto. Tente de novo.');
+    pend={n,blob,thumb:mini.toDataURL('image/jpeg',.6),input};
+    $('#m-img').src=URL.createObjectURL(blob); $('#fb-modal').className='fb';
     $('#m-usar').disabled=false; modal.hidden=false; fbx(n,'','');
-  }catch(e){ fbx(n,'erro','✘ '+e.message); }
+  }catch(e){
+    if(bmp&&bmp.close) bmp.close();
+    fbx(n,'erro','✘ '+(/memória|memory/i.test(e.message||'')||e.name==='RangeError'?'O celular ficou sem memória. Feche outros apps e abas e tente de novo, ou tire a foto com menos resolução.':e.message));
+  }
 }
 function fbx(n,k,h){const el=$('#foto-'+n+' .f-st');if(!el)return;el.className='fb f-st '+k;el.innerHTML=h;}
 $('#m-outra').onclick=()=>{ modal.hidden=true; pend&&pend.input.click(); };
