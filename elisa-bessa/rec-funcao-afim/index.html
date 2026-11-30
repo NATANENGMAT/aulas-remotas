@@ -215,7 +215,7 @@ a{color:var(--blue);font-weight:800}
   <p class="muted">Só aparece na lista quem não tirou 10 na atividade de função afim.</p>
   <div class="fb" id="fb-ini"></div>
   <div class="row"><button class="btn ghost" id="recarregar" hidden>Carregar nomes de novo</button><button class="btn go" id="comecar">Começar a recuperação</button></div>
-  <p class="muted" id="prazo-ini">Prazo: até 05/12 às 23h59 (horário de Manaus).</p>
+  <p class="muted" id="prazo-ini">Prazo: até 02/12 às 23h59 (horário de Manaus).</p>
 </section>
 
 <!-- 1. Barco-táxi -->
@@ -504,7 +504,7 @@ function mostrarAluno(){
 }
 /* ===== Prazo encerrado: só entra quem recebeu o link pessoal do professor (?l=código) ===== */
 const LIB=(new URLSearchParams(location.search).get('l')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const FIM_PRAZO=Date.parse('2026-12-05T23:59:59-04:00');
+const FIM_PRAZO=Date.parse('2026-12-02T23:59:59-04:00');
 if(LIB){
   if(S.liberacao!==LIB){S.token=null;S.liberacao=LIB;save();}
   $('#turma').closest('label').style.display='none';$('#aluno').closest('label').style.display='none';
@@ -527,7 +527,7 @@ if(LIB){
   [...document.body.children].forEach(e=>{if(e.tagName!=='SCRIPT')e.hidden=true});
   const box=document.createElement('main');box.className='trava';
   box.innerHTML='<div class="card"><div class="ico">🔒</div><h1>Atividade encerrada</h1>'+
-    '<p>O prazo terminou em <b>05/12 às 23h59</b>.</p>'+
+    '<p>O prazo terminou em <b>02/12 às 23h59</b>.</p>'+
     '<p class="aviso">Para fazer a atividade agora, entre em contato com o professor Natanael.</p>'+
     '</div>';
   document.body.append(box);
